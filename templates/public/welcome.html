@@ -18,22 +18,21 @@
 
     <link rel="stylesheet"
           href="{% static 'css/public/welcome.css' %}">
-    
-          
+
     <link rel="stylesheet"
           href="{% static 'css/components/footer.css' %}">
-
 
 </head>
 
 <body>
 
     <div id="welcome-site">
+
         <main id="welcome-page"
-            class="welcome-page">
+              class="welcome-page">
 
             <div class="welcome-atmosphere"
-                aria-hidden="true">
+                 aria-hidden="true">
 
                 <span class="welcome-orb welcome-orb-one"></span>
                 <span class="welcome-orb welcome-orb-two"></span>
@@ -41,14 +40,14 @@
             </div>
 
             <section id="welcome-container"
-                    class="welcome-container">
+                     class="welcome-container">
 
                 <div class="welcome-content">
 
                     <div class="welcome-brand">
 
                         <span class="welcome-mark"
-                            aria-hidden="true">
+                              aria-hidden="true">
                             DF
                         </span>
 
@@ -57,6 +56,7 @@
                         </span>
 
                     </div>
+
 
                     <div class="welcome-heading">
 
@@ -73,15 +73,17 @@
                         </p>
 
                         <p class="welcome-description">
-                            A focused workspace to dive into development, 
-                            technology, tools, and practical projects — 
-                            built for learning and creation.
+                            DevForge is a web-based workspace for
+                            building, exploring, and testing practical
+                            software projects while learning through
+                            hands-on development.
                         </p>
 
                     </div>
 
+
                     <div id="login-section"
-                        class="login-section">
+                         class="login-section">
 
                         <div class="login-copy">
 
@@ -90,15 +92,16 @@
                             </h2>
 
                             <p>
-                                Sign in securely with your Google account 
-                                to continue to your DevForge workspace.
+                                Sign in securely with your Google account
+                                to access your DevForge workspace.
                             </p>
 
                         </div>
 
+
                         <form class="google-login-form"
-                            action="{% provider_login_url 'google' %}"
-                            method="post">
+                              action="{% provider_login_url 'google' %}"
+                              method="post">
 
                             {% csrf_token %}
 
@@ -106,7 +109,7 @@
                                     class="google-login-button">
 
                                 <span class="google-icon"
-                                    aria-hidden="true">
+                                      aria-hidden="true">
                                     G
                                 </span>
 
@@ -115,13 +118,14 @@
                                 </span>
 
                                 <span class="login-arrow"
-                                    aria-hidden="true">
+                                      aria-hidden="true">
                                     →
                                 </span>
 
                             </button>
 
                         </form>
+
 
                         <p class="login-note">
                             Secure authentication powered by Google
@@ -135,9 +139,12 @@
 
         </main>
 
-    {% include "components/footer.html" %}
+
+        {% include "components/footer.html" %}
+
     </div>
-    
+
     <script src="{% static 'js/components/footer.js' %}"></script>
+
 </body>
 </html>
