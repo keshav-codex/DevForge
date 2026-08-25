@@ -63,9 +63,9 @@ def create_profile(sender, instance, created, **kwargs):
 
         profile.save()
 
-        # Send welcome email only when
-        # the Profile was created for the first time.
-        if profile_created:
+        # Send welcome email only when the Profile was created for the first time.
+        # changed for debugging
+        if profile:
 
             send_welcome_email(
                 profile

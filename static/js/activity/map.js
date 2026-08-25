@@ -79,6 +79,7 @@ let map = null;
 
 if (mapElement) {
 
+    // Initialize the Leaflet map with Delhi as the default view.
     map = L.map("location-map").setView(
         [28.6139, 77.2090],
         12
