@@ -1,37 +1,122 @@
-{% extends "public/base.html" %}
-
+{% extends "base.html" %}
+{% load static %}
 {% load socialaccount %}
 
-{% block title %}
-    Login | DevForge
+{% block title %}Login | DevForge{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet"
+          href="{% static 'css/public/login.css' %}">
 {% endblock %}
 
-{% block auth_content %}
+{% block navigation %}
+    {% include "components/navigation.html" %}
+{% endblock %}
 
-<h1 class="auth-title">
-    Welcome back
-</h1>
+{% block content %}
 
-<p class="auth-description">
-    Sign in securely with your Google account
-    to continue to your DevForge workspace.
-</p>
+<main id="login-page"
+      class="page">
 
-<form method="post"
-      action="{% provider_login_url 'google' %}"
-      class="auth-form">
+    <div id="login-container"
+         class="page-container">
 
-    {% csrf_token %}
+        <section id="login-card"
+                 class="login-card">
 
-    <button type="submit"
-            class="auth-button">
-        Continue with Google
-    </button>
+            <div class="login-brand">
 
-</form>
+                <span class="login-mark"
+                      aria-hidden="true">
+                    DF
+                </span>
 
-<p class="auth-note">
-    Secure authentication powered by Google
-</p>
+                <span class="login-brand-name">
+                    DevForge
+                </span>
+
+            </div>
+
+
+            <header id="login-header"
+                    class="login-header">
+
+                <p class="page-eyebrow">
+                    DEVFORGE WORKSPACE
+                </p>
+
+                <h1>
+                    Welcome back
+                </h1>
+
+                <p class="page-description">
+                    Sign in securely to continue
+                    to your DevForge workspace.
+                </p>
+
+            </header>
+
+
+            <section id="login-section"
+                     class="login-section">
+
+                <form id="google-login-form"
+                      class="google-login-form"
+                      action="{% provider_login_url 'google' %}"
+                      method="post">
+
+                    {% csrf_token %}
+
+                    <button id="google-login-button"
+                            class="google-login-button"
+                            type="submit">
+
+                        <span class="google-icon"
+                              aria-hidden="true">
+                            G
+                        </span>
+
+                        <span>
+                            Continue with Google
+                        </span>
+
+                        <span class="login-arrow"
+                              aria-hidden="true">
+                            →
+                        </span>
+
+                    </button>
+
+                </form>
+
+
+                <p class="login-note">
+                    Secure authentication powered by Google.
+                </p>
+
+            </section>
+
+
+            <div class="login-back">
+
+                <a id="login-back-link"
+                   class="login-back-link"
+                   href="{% url 'welcome' %}">
+
+                    <span aria-hidden="true">
+                        ←
+                    </span>
+
+                    Back to DevForge
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
 
 {% endblock %}

@@ -1,5 +1,5 @@
+
 {% load static %}
-{% load socialaccount %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -65,70 +65,87 @@
                         </p>
 
                         <h1>
-                            Welcome to DevForge
+                            Build. Explore. Learn.
                         </h1>
 
                         <p class="welcome-tagline">
-                            Build. Explore. Learn.
+                            A practical workspace for developers.
                         </p>
 
                         <p class="welcome-description">
-                            DevForge is a web-based workspace for
-                            building, exploring, and testing practical
-                            software projects while learning through
-                            hands-on development.
+                            DevForge brings development activity,
+                            reports, and analytics together in one
+                            focused workspace.
                         </p>
 
                     </div>
 
 
-                    <div id="login-section"
-                         class="login-section">
+                    <div class="welcome-features">
 
-                        <div class="login-copy">
+                        <article class="welcome-feature">
 
                             <h2>
-                                Ready to get started?
+                                Activity
                             </h2>
 
                             <p>
-                                Sign in securely with your Google account
-                                to access your DevForge workspace.
+                                Explore development and
+                                connected-service activity
+                                across your workspace.
                             </p>
 
-                        </div>
+                        </article>
 
 
-                        <form class="google-login-form"
-                              action="{% provider_login_url 'google' %}"
-                              method="post">
+                        <article class="welcome-feature">
 
-                            {% csrf_token %}
+                            <h2>
+                                Reports
+                            </h2>
 
-                            <button type="submit"
-                                    class="google-login-button">
+                            <p>
+                                Turn application activity
+                                into useful reports and
+                                practical insights.
+                            </p>
 
-                                <span class="google-icon"
-                                      aria-hidden="true">
-                                    G
-                                </span>
-
-                                <span>
-                                    Continue with Google
-                                </span>
-
-                                <span class="login-arrow"
-                                      aria-hidden="true">
-                                    →
-                                </span>
-
-                            </button>
-
-                        </form>
+                        </article>
 
 
-                        <p class="login-note">
-                            Secure authentication powered by Google
+                        <article class="welcome-feature">
+
+                            <h2>
+                                Analytics
+                            </h2>
+
+                            <p>
+                                Understand development data
+                                through meaningful analytics
+                                and visual insights.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                    <div class="welcome-cta">
+
+                        <a id="welcome-login"
+                            class="welcome-login-button"
+                            href="{% url 'login' %}">
+                            Get Started
+                            <span aria-hidden="true">→</span>
+                        </a>
+
+                    </div>
+
+
+                    <div class="welcome-footer-copy">
+
+                        <p>
+                            Built for practical development
+                            and experimentation.
                         </p>
 
                     </div>
@@ -144,7 +161,9 @@
 
     </div>
 
+
     <script src="{% static 'js/components/footer.js' %}"></script>
 
 </body>
+
 </html>
