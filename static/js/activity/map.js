@@ -86,14 +86,30 @@ if (mapElement) {
     );
 
 
+    const mapKeyElement = document.getElementById(
+    "maptiler-api-key"
+);
+
+const mapTilerKey = mapKeyElement
+    ? JSON.parse(mapKeyElement.textContent)
+    : "";
+
+if (!mapTilerKey) {
+    console.error("MapTiler API key is missing.");
+} else {
     L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        `https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}.png?key=${encodeURIComponent(mapTilerKey)}`,
         {
-            maxZoom: 19,
+            tileSize: 512,
+            zoomOffset: -1,
+            minZoom: 1,
+            maxZoom: 20,
             attribution:
-                '&copy; OpenStreetMap contributors'
+                '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; OpenStreetMap contributors',
+            crossOrigin: true
         }
     ).addTo(map);
+}
 
 
     /*

@@ -5,6 +5,7 @@ from django.shortcuts import render, redirect
 
 from apps.ai.services import generate_location_description
 from apps.location.models import Location
+from django.conf import settings
 
 
 @login_required
@@ -189,6 +190,9 @@ def activity(request):
         return redirect("map_activity")
 
     return render(
-        request,
-        "activity/map.html",
-    )
+    request,
+    "activity/map.html",
+    {
+        "maptiler_api_key": settings.MAPTILER_API_KEY,
+    },
+)

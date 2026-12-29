@@ -303,6 +303,12 @@ DEFAULT_FROM_EMAIL = os.getenv(
     "DevForge <devforge@devtechforge.shop>",
 )
 
+# =========================================================
+# MapTiler API Key
+# =========================================================
+
+# MapTiler API
+MAPTILER_API_KEY = os.getenv("MAPTILER_API_KEY")
 
 # =========================================================
 # Production Security
