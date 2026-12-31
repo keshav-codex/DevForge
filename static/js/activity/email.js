@@ -64,6 +64,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const email = input.value.trim().toLowerCase();
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            input.setCustomValidity("Please enter a valid email address.");
+            input.reportValidity();
+            return;
+        }
+
+        input.setCustomValidity("");
 
         if (!email) {
             return;
@@ -140,42 +149,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
     
     /* =========================================================
-       ENTER / COMMA RECIPIENT INPUT
-    ========================================================= */
+   ENTER / COMMA RECIPIENT INPUT
+========================================================= */
 
-    Object.keys(recipients).forEach((type) => {
+Object.keys(recipients).forEach((type) => {
 
-        const input = recipients[type]?.input;
+    const input = recipients[type]?.input;
 
-        if (!input) {
-            return;
-        }
+    if (!input) {
+        return;
+    }
 
+    input.addEventListener("keydown", (event) => {
 
-        input.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Enter" ||
+            event.key === ","
+        ) {
+            event.preventDefault();
 
-            if (
-                event.key === "Enter" ||
-                event.key === ","
-            ) {
+            addRecipient(type);
 
-                event.preventDefault();
-
-                addRecipient(type);
+            if (type === "to" && !input.value.trim()) {
+                document.getElementById("id_subject")?.focus();
             }
-
-        });
-
-
-        input.addEventListener("input", () => {
-
-            clearRecipientError();
-            clearEmailMessages();
-
-        });
+        }
 
     });
 
+    input.addEventListener("input", () => {
+        clearRecipientError();
+        clearEmailMessages();
+    });
+
+});
 
     /* =========================================================
        SHOW CC
@@ -592,6 +599,8 @@ if (attachmentInput && dropzone && attachmentList) {
                 "id_body"
             );
 
+        
+
 
         if (
             subjectMatch &&
@@ -631,12 +640,22 @@ if (attachmentInput && dropzone && attachmentList) {
             "id_body"
         );
 
-
     if (subjectField) {
-    clearRecipientError();
-    clearEmailMessages();
+        subjectField.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                bodyField?.focus();
+            }
+        });
     }
 
+
+    if (subjectField) {
+        subjectField.addEventListener("input", () => {
+            clearRecipientError();
+            clearEmailMessages();
+        });
+    }
 
 
     if (bodyField) {
@@ -663,146 +682,104 @@ if (attachmentInput && dropzone && attachmentList) {
 
     }
 
-
     /* =========================================================
-       NORMAL SEND
+    NORMAL SEND
     ========================================================= */
 
-    form.addEventListener(
-        "submit",
-        (event) => {
+    form.addEventListener("submit", (event) => {
 
-            /*
-                If an AI action is present,
-                Django handles the request as AI.
-            */
-
-            if (aiActionInput?.value) {
-                return;
-            }
-
-            // Saving a draft does not require recipients.
-            if (event.submitter?.value === "save_draft") {
-                return;
-            }
-
-
-            const to =
-                recipients.to?.chips?.querySelectorAll(
-                    'input[name="to"]'
-                ) || [];
-
-
-            const cc =
-                recipients.cc?.chips?.querySelectorAll(
-                    'input[name="cc"]'
-                ) || [];
-
-
-            const bcc =
-                recipients.bcc?.chips?.querySelectorAll(
-                    'input[name="bcc"]'
-                ) || [];
-
-
-            const hasRecipient =
-                to.length > 0 ||
-                cc.length > 0 ||
-                bcc.length > 0;
-
-
-            /*
-                If the user typed an email but did not
-                press Enter/comma, convert it to a chip.
-            */
-
-            if (!hasRecipient) {
-
-                let added = false;
-
-
-                Object.keys(recipients).forEach(
-                    (type) => {
-
-                        const input =
-                            recipients[type]?.input;
-
-
-                        if (
-                            input &&
-                            input.value.trim()
-                        ) {
-
-                            addRecipient(type);
-
-                            added = true;
-
-                        }
-
-                    }
-                );
-
-
-                if (added) {
-                    return;
-                }
-
-
-                event.preventDefault();
-
-                showRecipientError();
-
-            }
-
+        // AI actions are handled separately.
+        if (aiActionInput?.value) {
+            return;
         }
-    );
 
+        // Saving a draft does not require recipients.
+        if (event.submitter?.value === "save_draft") {
+            return;
+        }
+
+        // Automatically convert typed emails into recipient chips.
+        Object.keys(recipients).forEach((type) => {
+            const input = recipients[type]?.input;
+
+            if (input?.value.trim()) {
+                addRecipient(type);
+            }
+        });
+
+        // Check whether at least one recipient exists.
+        const hasRecipient = Object.keys(recipients).some((type) => {
+            const chips = recipients[type]?.chips;
+
+            return chips?.querySelectorAll(
+                `input[name="${type}"]`
+            ).length > 0;
+        });
+
+        if (!hasRecipient) {
+            event.preventDefault();
+            showRecipientError();
+            recipients.to?.input?.focus();
+            return;
+        }
+
+        // Prevent empty subject.
+        const subject = document.getElementById("id_subject");
+
+        if (!subject?.value.trim()) {
+            event.preventDefault();
+            subject?.focus();
+            return;
+        }
+
+        // Prevent empty message body.
+        const body = document.getElementById("id_body");
+
+        if (!body?.value.trim()) {
+            event.preventDefault();
+            body?.focus();
+            return;
+        }
+
+        // Prevent accidental double sending.
+        const sendButton = document.getElementById("email-send-button");
+
+        if (sendButton) {
+            sendButton.disabled = true;
+            sendButton.textContent = "Sending...";
+        }
+
+    });
+
+
+    /* =========================================================
+    RECIPIENT ERROR
+    ========================================================= */
 
     function showRecipientError() {
 
-        let error =
-            document.getElementById(
-                "email-recipient-error"
-            );
-
+        let error = document.getElementById(
+            "email-recipient-error"
+        );
 
         if (!error) {
+            error = document.createElement("div");
 
-            error =
-                document.createElement(
-                    "div"
-                );
+            error.id = "email-recipient-error";
+            error.className = "email-form-error";
 
-            error.id =
-                "email-recipient-error";
-
-            error.className =
-                "email-form-error";
-
-
-            const firstRecipient =
-                document.querySelector(
-                    ".recipient-field"
-                );
-
+            const firstRecipient = document.querySelector(
+                ".recipient-field"
+            );
 
             if (firstRecipient) {
-
                 firstRecipient.before(error);
-
             } else {
-
                 form.prepend(error);
-
             }
-
         }
 
-
-        error.textContent =
-            "Please add at least one recipient.";
+        error.textContent = "Please add at least one recipient.";
 
     }
-
-
 });

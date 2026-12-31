@@ -234,6 +234,7 @@ def activity(request):
             email_record.subject = form.cleaned_data["subject"]
             email_record.body = form.cleaned_data["body"]
 
+            
             email_record.status = "draft"
             email_record.save()
 
@@ -256,9 +257,7 @@ def activity(request):
                     file_size=uploaded_file.size,
                 )
 
-            return redirect(
-                f"{request.path}?draft={email_record.id}&saved=1"
-            )
+            return redirect(f"{request.path}?saved=1")
 
         return render(
             request,
@@ -471,6 +470,22 @@ def activity(request):
 
     subject = form.cleaned_data["subject"]
     body = form.cleaned_data["body"]
+
+    if not subject.strip():
+        form.add_error("subject", "Subject is required.")
+
+    if not body.strip():
+        form.add_error("body", "Email message cannot be empty.")
+
+    if form.errors:
+        return render(
+            request,
+            "activity/email.html",
+            {
+                "form": form,
+                "connected_email": connected_email,
+            },
+        )
 
     # =========================================================
     # FILE VALIDATION
