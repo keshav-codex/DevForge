@@ -1,8 +1,6 @@
 import base64
 from email.message import EmailMessage
 
-from django.conf import settings
-
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 

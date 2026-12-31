@@ -144,6 +144,11 @@ def activity(request):
             status="failed",
         ).order_by("-updated_at")
 
+        sent_emails = Email.objects.filter(
+            profile=profile,
+            status="sent",
+        ).order_by("-sent_at")[:20]
+
         selected_email = draft or failed_email
         existing_attachments = (
         selected_email.attachments.filter(source="email")
@@ -169,6 +174,7 @@ def activity(request):
                 "failed_email": failed_email,
                 "selected_email": selected_email,
                 "existing_attachments": existing_attachments,
+                "sent_emails": sent_emails,
             },
         )
 
@@ -471,6 +477,12 @@ def activity(request):
     subject = form.cleaned_data["subject"]
     body = form.cleaned_data["body"]
 
+    if not (to or cc or bcc):
+        form.add_error(
+            None,
+            "Please add at least one recipient."
+        )
+
     if not subject.strip():
         form.add_error("subject", "Subject is required.")
 
@@ -567,34 +579,7 @@ def activity(request):
 
     try:
 
-        attachments_to_send = list(
-            email_record.attachments.filter(source="email")
-            ) + uploaded_files
-        
-        result = send_email(
-            user=request.user,
-            to=to,
-            cc=cc,
-            bcc=bcc,
-            subject=subject,
-            body=body,
-            attachments=attachments_to_send,
-        )
-
-        email_record.message_id = result.get(
-            "id"
-        )
-
-        email_record.status = "sent"
-
-        email_record.sent_at = timezone.now()
-
-        email_record.save()
-
-
-        # =====================================================
-        # SAVE ATTACHMENTS
-        # =====================================================
+        # SAVE NEW ATTACHMENTS BEFORE SENDING
 
         for uploaded_file in uploaded_files:
 
@@ -611,9 +596,28 @@ def activity(request):
                 file_size=uploaded_file.size,
             )
 
-        # =====================================================
+        attachments_to_send = list(
+            email_record.attachments.filter(source="email")
+        )
+
+        # SEND EMAIL
+
+        result = send_email(
+            user=request.user,
+            to=to,
+            cc=cc,
+            bcc=bcc,
+            subject=subject,
+            body=body,
+            attachments=attachments_to_send,
+        )
+
+        email_record.message_id = result.get("id")
+        email_record.status = "sent"
+        email_record.sent_at = timezone.now()
+        email_record.save()
+
         # SUCCESS
-        # =====================================================
 
         return render(
             request,
@@ -633,7 +637,6 @@ def activity(request):
         )
 
         email_record.status = "failed"
-
         email_record.save()
 
         return render(

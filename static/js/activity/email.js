@@ -64,6 +64,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const email = input.value.trim().toLowerCase();
+
+        if (!email) {
+            input.setCustomValidity("");
+            return;
+        }
+
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailPattern.test(email)) {
@@ -73,10 +79,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         input.setCustomValidity("");
-
-        if (!email) {
-            return;
-        }
 
 
         const existingFields = chips.querySelectorAll(
@@ -387,41 +389,7 @@ if (attachmentInput && dropzone && attachmentList) {
     }
 
 
-    function removeAttachment(index) {
-
-        if (!attachmentInput) {
-            return;
-        }
-
-
-        const files = Array.from(
-            attachmentInput.files
-        );
-
-        files.splice(index, 1);
-
-
-        const dataTransfer =
-            new DataTransfer();
-
-
-        files.forEach((file) => {
-
-            dataTransfer.items.add(file);
-
-        });
-
-
-        attachmentInput.files =
-            dataTransfer.files;
-
-
-        attachmentInput.dispatchEvent(
-            new Event("change")
-        );
-    }
-
-
+    
     /* =========================================================
        AI ASSISTANT TOGGLE
     ========================================================= */
