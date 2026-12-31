@@ -1,0 +1,34 @@
+<section class="email-drafts-section">
+
+    <h2>Sent Emails</h2>
+
+    {% if sent_emails %}
+        <div class="email-drafts-list">
+
+            {% for email in sent_emails %}
+                <div class="email-draft-row">
+
+                    <div class="email-draft-item">
+                        <strong>
+                            {{ email.subject|default:"No Subject" }}
+                        </strong>
+
+                        <span>
+                            To: {{ email.to|join:", " }}
+                        </span>
+
+                        <span>
+                            Sent:
+                            {{ email.sent_at|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <p>No sent emails.</p>
+    {% endif %}
+
+</section>

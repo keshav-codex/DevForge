@@ -1,0 +1,84 @@
+<div class="email-message-section">
+    <div class="email-message-header">
+        <label
+            for="{{ form.body.id_for_label }}"
+            class="email-field-label"
+        >
+            Message
+        </label>
+
+        <button
+            type="button"
+            id="email-ai-toggle"
+            class="ai-assist-button"
+        >
+            Click for AI Help
+        </button>
+    </div>
+
+    {{ form.body }}
+
+    {% if form.body.errors %}
+        <div class="field-error">
+            {{ form.body.errors }}
+        </div>
+    {% endif %}
+</div>
+
+<section
+    id="email-ai-panel"
+    class="email-ai-panel"
+    hidden
+>
+    <div class="email-ai-header">
+        <div>
+            <h2 class="email-section-label">AI Assistant</h2>
+
+            <p class="email-ai-description">
+                Give an instruction. Subject, message and attachments are optional context.
+            </p>
+        </div>
+    </div>
+
+    <div class="email-form-row">
+        <label
+            for="email-ai-instruction"
+            class="email-field-label"
+        >
+            Instruction
+        </label>
+
+        <textarea
+            id="email-ai-instruction"
+            name="ai_instruction"
+            class="email-ai-instruction"
+            rows="5"
+            placeholder="Example: Write a professional email asking HR about Python internship opportunities."
+        ></textarea>
+    </div>
+
+    <input
+        type="hidden"
+        id="email-ai-action"
+        name="ai_action"
+        value=""
+    >
+
+    <div class="email-ai-actions">
+        <button type="button" class="ai-action-button" data-ai-action="draft">
+            Draft
+        </button>
+
+        <button type="button" class="ai-action-button" data-ai-action="improve">
+            Improve
+        </button>
+
+        <button type="button" class="ai-action-button" data-ai-action="summarize">
+            Summarize
+        </button>
+    </div>
+
+    {% if ai_response %}
+        <textarea id="email-ai-response" hidden>{{ ai_response }}</textarea>
+    {% endif %}
+</section>

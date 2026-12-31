@@ -1,0 +1,62 @@
+<section class="email-drafts-section">
+
+    <h2>Failed Emails</h2>
+
+    {% if failed_emails %}
+        <div class="email-drafts-list">
+
+            {% for email in failed_emails %}
+                <div class="email-draft-row">
+
+                    <a
+                        href="?failed={{ email.id }}"
+                        class="email-draft-item"
+                    >
+                        <strong>
+                            {{ email.subject|default:"No Subject" }}
+                        </strong>
+
+                        <span>Status: Failed</span>
+
+                        <span>
+                            Last updated:
+                            {{ email.updated_at|date:"d M Y, h:i A" }}
+                        </span>
+                    </a>
+
+                    <form
+                        method="post"
+                        class="email-delete-form"
+                        onsubmit="return confirm('Delete this failed email permanently?');"
+                    >
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="email_action"
+                            value="delete_email"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="email_id"
+                            value="{{ email.id }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="email-delete-button"
+                        >
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <p>No failed emails.</p>
+    {% endif %}
+
+</section>

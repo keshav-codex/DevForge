@@ -1,0 +1,57 @@
+<div class="email-attachments-section">
+
+    <label
+        class="email-section-label"
+        for="email-attachments-input"
+    >
+        Attachments
+    </label>
+
+    <div
+        id="email-attachment-dropzone"
+        class="email-attachment-dropzone"
+    >
+        <strong>Add files</strong>
+
+        <span>
+            PDF, DOC, DOCX or TXT · Maximum 5 files ·
+            Maximum total size 10 MB
+        </span>
+
+        <input
+            type="file"
+            id="email-attachments-input"
+            name="attachments"
+            multiple
+            accept=".pdf,.doc,.docx,.txt"
+            hidden
+        >
+    </div>
+
+    <div
+        id="email-attachment-list"
+        class="email-attachment-list"
+    ></div>
+
+    {% if existing_attachments %}
+        <div class="email-attachment-list">
+            <strong>Previously attached files</strong>
+
+            {% for attachment in existing_attachments %}
+                <div class="email-attachment-item">
+                    <span>{{ attachment.original_name }}</span>
+
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="remove_attachments"
+                            value="{{ attachment.id }}"
+                        >
+                        Remove
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+</div>

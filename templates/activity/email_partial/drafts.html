@@ -1,0 +1,60 @@
+<section class="email-drafts-section">
+
+    <h2>Saved Drafts</h2>
+
+    {% if drafts %}
+        <div class="email-drafts-list">
+
+            {% for draft_item in drafts %}
+                <div class="email-draft-row">
+
+                    <a
+                        href="?draft={{ draft_item.id }}"
+                        class="email-draft-item"
+                    >
+                        <strong>
+                            {{ draft_item.subject|default:"Untitled Draft" }}
+                        </strong>
+
+                        <span>
+                            Last updated:
+                            {{ draft_item.updated_at|date:"d M Y, h:i A" }}
+                        </span>
+                    </a>
+
+                    <form
+                        method="post"
+                        class="email-delete-form"
+                        onsubmit="return confirm('Delete this draft permanently?');"
+                    >
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="email_action"
+                            value="delete_email"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="email_id"
+                            value="{{ draft_item.id }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="email-delete-button"
+                        >
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <p>No saved drafts.</p>
+    {% endif %}
+
+</section>
