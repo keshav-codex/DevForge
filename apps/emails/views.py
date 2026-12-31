@@ -53,6 +53,18 @@ def remove_email_attachments(email_record, profile, attachment_ids):
         attachment.file.delete(save=False)
         attachment.delete()
 
+def delete_email_record(email_record, profile):
+    attachments = email_record.attachments.filter(
+        profile=profile,
+        source="email",
+    )
+
+    for attachment in attachments:
+        attachment.file.delete(save=False)
+        attachment.delete()
+
+    email_record.delete()
+
 @login_required
 def activity(request):
     """
@@ -75,6 +87,23 @@ def activity(request):
     connected_email = get_connected_email(
         request.user
     )
+
+    if (
+        request.method == "POST"
+        and request.POST.get("email_action") == "delete_email"
+    ):
+        email_id = request.POST.get("email_id")
+
+        email_record = get_object_or_404(
+            Email,
+            id=email_id,
+            profile=profile,
+            status__in=["draft", "failed"],
+        )
+
+        delete_email_record(email_record, profile)
+
+        return redirect(request.path)
 
     # =========================================================
     # GET

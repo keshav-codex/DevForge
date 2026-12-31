@@ -1031,6 +1031,54 @@
 }
 
 
+/* Draft and Failed Email Row */
+
+.email-draft-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.email-draft-row .email-draft-item {
+    flex: 1;
+    min-width: 0;
+}
+
+.email-delete-form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.email-delete-button {
+    padding: 8px 14px;
+    border: 1px solid #a94444;
+    border-radius: var(--df-radius-sm);
+    background: transparent;
+    color: #e57373;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.email-delete-button:hover {
+    background: #a94444;
+    color: #ffffff;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 576px) {
+    .email-draft-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .email-delete-form {
+        align-self: flex-end;
+    }
+}
+
 /* =========================================================
    RESPONSIVE — TABLET
 ========================================================= */

@@ -545,16 +545,17 @@
 
             </footer>
 
+        
         </form>
 
-       {% if selected_email %}
+        {% if selected_email %}
             {{ selected_email.to|json_script:"draft-to-data" }}
             {{ selected_email.cc|json_script:"draft-cc-data" }}
             {{ selected_email.bcc|json_script:"draft-bcc-data" }}
         {% endif %}
 
         <!-- =================================================
-             SAVED DRAFTS
+            SAVED DRAFTS
         ================================================== -->
 
         <section class="email-drafts-section">
@@ -567,21 +568,51 @@
 
                     {% for draft_item in drafts %}
 
-                        <a
-                            href="?draft={{ draft_item.id }}"
-                            class="email-draft-item"
-                        >
+                        <div class="email-draft-row">
 
-                            <strong>
-                                {{ draft_item.subject|default:"Untitled Draft" }}
-                            </strong>
+                            <a
+                                href="?draft={{ draft_item.id }}"
+                                class="email-draft-item"
+                            >
+                                <strong>
+                                    {{ draft_item.subject|default:"Untitled Draft" }}
+                                </strong>
 
-                            <span>
-                                Last updated:
-                                {{ draft_item.updated_at|date:"d M Y, h:i A" }}
-                            </span>
+                                <span>
+                                    Last updated:
+                                    {{ draft_item.updated_at|date:"d M Y, h:i A" }}
+                                </span>
+                            </a>
 
-                        </a>
+                            <form
+                                method="post"
+                                class="email-delete-form"
+                                onsubmit="return confirm('Delete this draft permanently?');"
+                            >
+                                {% csrf_token %}
+
+                                <input
+                                    type="hidden"
+                                    name="email_action"
+                                    value="delete_email"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="email_id"
+                                    value="{{ draft_item.id }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="email-delete-button"
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
 
                     {% endfor %}
 
@@ -595,40 +626,91 @@
 
         </section>
 
-    
+
         <!-- =================================================
-             Failed Emails
+            FAILED EMAILS
         ================================================== -->
 
         <section class="email-drafts-section">
+
             <h2>Failed Emails</h2>
 
             {% if failed_emails %}
+
                 <div class="email-drafts-list">
+
                     {% for email in failed_emails %}
-                        <a href="?failed={{ email.id }}" class="email-draft-item">
-                            <strong>{{ email.subject|default:"No Subject" }}</strong>
-                            <span>Status: Failed</span>
-                            <span>Last updated: {{ email.updated_at|date:"d M Y, h:i A" }}</span>
-                        </a>
+
+                        <div class="email-draft-row">
+
+                            <a
+                                href="?failed={{ email.id }}"
+                                class="email-draft-item"
+                            >
+                                <strong>
+                                    {{ email.subject|default:"No Subject" }}
+                                </strong>
+
+                                <span>Status: Failed</span>
+
+                                <span>
+                                    Last updated:
+                                    {{ email.updated_at|date:"d M Y, h:i A" }}
+                                </span>
+                            </a>
+
+                            <form
+                                method="post"
+                                class="email-delete-form"
+                                onsubmit="return confirm('Delete this failed email permanently?');"
+                            >
+                                {% csrf_token %}
+
+                                <input
+                                    type="hidden"
+                                    name="email_action"
+                                    value="delete_email"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="email_id"
+                                    value="{{ email.id }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="email-delete-button"
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
                     {% endfor %}
+
                 </div>
+
             {% else %}
+
                 <p>No failed emails.</p>
+
             {% endif %}
+
         </section>
 
-    </section>
+        </section>
 
 </main>
 
 {% endblock %}
+
 {% block extra_js %}
 
     {{ block.super }}
 
-<script
-    src="{% static 'js/activity/email.js' %}"
-></script>
+    <script src="{% static 'js/activity/email.js' %}"></script>
 
 {% endblock %}
