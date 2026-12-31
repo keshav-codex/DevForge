@@ -138,6 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    
     /* =========================================================
        ENTER / COMMA RECIPIENT INPUT
     ========================================================= */
@@ -230,6 +231,63 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
     }
+
+    /* =========================================================
+   LOAD SAVED DRAFT RECIPIENTS
+========================================================= */
+
+    function loadDraftRecipients() {
+
+        const recipientTypes = ["to", "cc", "bcc"];
+
+        recipientTypes.forEach((type) => {
+
+            const dataElement = document.getElementById(
+                `draft-${type}-data`
+            );
+
+            if (!dataElement) {
+                return;
+            }
+
+            const emails = JSON.parse(dataElement.textContent);
+
+            emails.forEach((email) => {
+
+                const input = recipients[type]?.input;
+
+                if (!input) {
+                    return;
+                }
+
+                input.value = email;
+                addRecipient(type);
+
+            });
+
+            // Show Cc/Bcc sections when they contain recipients.
+            if (type === "cc" && emails.length > 0) {
+                ccSection?.classList.remove("recipient-hidden");
+
+                if (showCcButton) {
+                    showCcButton.hidden = true;
+                }
+            }
+
+            if (type === "bcc" && emails.length > 0) {
+                bccSection?.classList.remove("recipient-hidden");
+
+                if (showBccButton) {
+                    showBccButton.hidden = true;
+                }
+            }
+
+        });
+
+    }
+
+    loadDraftRecipients();
+
 
 
     /* =========================================================
@@ -620,6 +678,11 @@ if (attachmentInput && dropzone && attachmentList) {
             */
 
             if (aiActionInput?.value) {
+                return;
+            }
+
+            // Saving a draft does not require recipients.
+            if (event.submitter?.value === "save_draft") {
                 return;
             }
 

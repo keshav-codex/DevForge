@@ -1,7 +1,12 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.shortcuts import render
 from django.utils import timezone
+
+from django.shortcuts import (
+    get_object_or_404,
+    redirect,
+    render,
+)
 
 from allauth.socialaccount.models import SocialAccount
 
@@ -67,25 +72,145 @@ def activity(request):
 
     if request.method == "GET":
 
+        draft_id = request.GET.get("draft")
+        draft = None
+
+        if draft_id:
+            draft = get_object_or_404(
+                Email,
+                id=draft_id,
+                profile=profile,
+                status="draft",
+            )
+
+        drafts = Email.objects.filter(
+            profile=profile,
+            status="draft",
+        ).order_by("-updated_at")
+
+        form = EmailActivityForm(
+            initial={
+                "subject": draft.subject,
+                "body": draft.body,
+            } if draft else None
+        )
+
+        print("DRAFTS SENT TO TEMPLATE:", list(
+            drafts.values_list("id", "subject")
+        ))
+
         return render(
             request,
             "activity/email.html",
             {
-                "form": EmailActivityForm(),
+                "form": form,
                 "connected_email": connected_email,
+                "draft": draft,
+                "drafts": drafts,
             },
         )
 
+
+    # =========================================================
+    # SAVE EMAIL DRAFT
+    # =========================================================
+
+    if request.POST.get("email_action") == "save_draft":
+
+        form = EmailActivityForm(
+            request.POST,
+            request.FILES,
+        )
+
+        if form.is_valid():
+
+            uploaded_files = request.FILES.getlist(
+                "attachments"
+            )
+
+            try:
+                uploaded_files = validate_uploaded_files(
+                    uploaded_files
+                )
+
+            except ValidationError as error:
+
+                return render(
+                    request,
+                    "activity/email.html",
+                    {
+                        "form": form,
+                        "connected_email": connected_email,
+                        "error": error.message,
+                        "drafts": Email.objects.filter(
+                            profile=profile,
+                            status="draft",
+                        ).order_by("-updated_at"),
+                    },
+                )
+
+            draft_id = request.POST.get("email_id")
+
+            if draft_id:
+
+                email_record = get_object_or_404(
+                    Email,
+                    id=draft_id,
+                    profile=profile,
+                    status="draft",
+                )
+
+            else:
+
+                email_record = Email(
+                    profile=profile,
+                )
+
+            email_record.to = form.cleaned_data["to"]
+            email_record.cc = form.cleaned_data["cc"]
+            email_record.bcc = form.cleaned_data["bcc"]
+
+            email_record.subject = form.cleaned_data["subject"]
+            email_record.body = form.cleaned_data["body"]
+
+            email_record.status = "draft"
+            email_record.save()
+
+            # Save newly uploaded attachments.
+            for uploaded_file in uploaded_files:
+
+                File.objects.create(
+                    profile=profile,
+                    email=email_record,
+                    source="email",
+                    file=uploaded_file,
+                    original_name=uploaded_file.name,
+                    file_type=uploaded_file.content_type or "",
+                    file_size=uploaded_file.size,
+                )
+
+            return redirect(
+                f"{request.path}?draft={email_record.id}&saved=1"
+            )
+
+        return render(
+            request,
+            "activity/email.html",
+            {
+                "form": form,
+                "connected_email": connected_email,
+                "drafts": Email.objects.filter(
+                    profile=profile,
+                    status="draft",
+                ).order_by("-updated_at"),
+                "error": "Please check the email details.",
+            },
+        )
+    
     # =========================================================
     # CHECK AI ACTION FIRST
     # =========================================================
-    #
-    # IMPORTANT:
-    # Do NOT run EmailActivityForm validation here.
-    #
-    # The normal form requires a recipient.
-    # AI does not require a recipient.
-    #
+  
 
     ai_action = request.POST.get(
         "ai_action",
@@ -311,18 +436,40 @@ def activity(request):
         )
 
     # =========================================================
-    # CREATE EMAIL RECORD
+    # CREATE OR UPDATE EMAIL RECORD
     # =========================================================
 
-    email_record = Email.objects.create(
-        profile=profile,
-        to=to,
-        cc=cc,
-        bcc=bcc,
-        subject=subject,
-        body=body,
-        status="pending",
-    )
+    draft_id = request.POST.get("email_id")
+
+    if draft_id:
+
+        email_record = get_object_or_404(
+            Email,
+            id=draft_id,
+            profile=profile,
+            status="draft",
+        )
+
+        email_record.to = to
+        email_record.cc = cc
+        email_record.bcc = bcc
+        email_record.subject = subject
+        email_record.body = body
+        email_record.status = "pending"
+
+        email_record.save()
+
+    else:
+
+        email_record = Email.objects.create(
+            profile=profile,
+            to=to,
+            cc=cc,
+            bcc=bcc,
+            subject=subject,
+            body=body,
+            status="pending",
+        )
 
     # =========================================================
     # SEND EMAIL

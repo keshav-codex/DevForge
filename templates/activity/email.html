@@ -108,6 +108,13 @@
         >
 
             {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="email_id"
+                id="email-id"
+                value="{{ draft.id|default:'' }}"
+            >
             
             <!-- =================================================
                  RECIPIENTS
@@ -499,6 +506,16 @@
 
                 <button
                     type="submit"
+                    name="email_action"
+                    value="save_draft"
+                    id="email-save-draft-button"
+                    class="email-save-draft-button"
+                >
+                    Save Draft
+                </button>
+
+                <button
+                    type="submit"
                     id="email-send-button"
                     class="email-send-button"
                 >
@@ -508,6 +525,54 @@
             </footer>
 
         </form>
+
+        {% if draft %}
+            {{ draft.to|json_script:"draft-to-data" }}
+            {{ draft.cc|json_script:"draft-cc-data" }}
+            {{ draft.bcc|json_script:"draft-bcc-data" }}
+        {% endif %}
+
+            <!-- =================================================
+             SAVED DRAFTS
+        ================================================== -->
+
+        <section class="email-drafts-section">
+
+            <h2>Saved Drafts</h2>
+
+            {% if drafts %}
+
+                <div class="email-drafts-list">
+
+                    {% for draft_item in drafts %}
+
+                        <a
+                            href="?draft={{ draft_item.id }}"
+                            class="email-draft-item"
+                        >
+
+                            <strong>
+                                {{ draft_item.subject|default:"Untitled Draft" }}
+                            </strong>
+
+                            <span>
+                                Last updated:
+                                {{ draft_item.updated_at|date:"d M Y, h:i A" }}
+                            </span>
+
+                        </a>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p>No saved drafts.</p>
+
+            {% endif %}
+
+        </section>
 
     </section>
 

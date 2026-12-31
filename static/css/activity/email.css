@@ -752,23 +752,6 @@
 }
 
 
-/* =========================================================
-   SEND FOOTER
-========================================================= */
-
-.email-send-footer {
-
-    display: flex;
-
-    justify-content: flex-end;
-
-    margin-top: 1.75rem;
-
-    padding-top: 1.25rem;
-
-    border-top: 1px solid var(--df-border-soft);
-}
-
 
 /* =========================================================
    SEND BUTTON
@@ -820,6 +803,319 @@
 .email-send-button:active {
 
     transform: translateY(0);
+}
+
+
+
+/* =========================================================
+   RECIPIENT CHIPS
+========================================================= */
+
+.recipient-chips {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.recipient-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    max-width: 100%;
+    min-width: 0;
+
+    padding: 0.3rem 0.4rem 0.3rem 0.65rem;
+
+    color: var(--df-text-primary);
+
+    background: #252d38;
+
+    border: 1px solid #3b4858;
+    border-radius: 6px;
+
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+.recipient-chip-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Visible remove button */
+
+.recipient-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 25px;
+    height: 25px;
+
+    padding: 0;
+
+    color: #ff9a78;
+
+    background: rgba(255, 91, 46, 0.12);
+
+    border: 1px solid rgba(255, 91, 46, 0.25);
+    border-radius: 5px;
+
+    font-family: Arial, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.recipient-chip-remove:hover {
+    color: #ffffff;
+
+    background: rgba(255, 91, 46, 0.28);
+
+    border-color: rgba(255, 91, 46, 0.65);
+}
+
+.recipient-chip-remove:focus-visible {
+    outline: 2px solid var(--df-spark-400);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   EMAIL ACTION BUTTONS
+========================================================= */
+
+.email-send-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+
+    border-top: 1px solid var(--df-border-soft);
+}
+
+/* Secondary Save Draft button */
+
+.email-save-draft-button {
+    min-width: 130px;
+    min-height: 44px;
+
+    padding: 0.7rem 1.15rem;
+
+    color: var(--df-spark-400);
+
+    background: rgba(79, 209, 255, 0.07);
+
+    border: 1px solid rgba(79, 209, 255, 0.28);
+    border-radius: var(--df-radius-sm);
+
+    font-family: var(--df-font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.email-save-draft-button:hover {
+    color: #ffffff;
+
+    background: rgba(79, 209, 255, 0.14);
+
+    border-color: rgba(79, 209, 255, 0.55);
+
+    transform: translateY(-1px);
+}
+
+.email-save-draft-button:active {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   SAVED DRAFTS
+========================================================= */
+
+.email-drafts-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+
+    border-top: 1px solid var(--df-border-soft);
+}
+
+.email-drafts-section h2 {
+    margin: 0 0 1rem;
+
+    color: #dfe5ed;
+
+    font-family: var(--df-font-body);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.email-drafts-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.65rem;
+
+    width: 100%;
+}
+
+.email-draft-item {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.35rem;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0.85rem 1rem;
+
+    box-sizing: border-box;
+
+    color: var(--df-text-primary);
+    text-decoration: none;
+
+    background: rgba(255, 255, 255, 0.025);
+
+    border: 1px solid var(--df-border);
+    border-radius: var(--df-radius-sm);
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.email-draft-item:hover {
+    color: #ffffff;
+
+    background: rgba(79, 209, 255, 0.045);
+
+    border-color: rgba(79, 209, 255, 0.35);
+}
+
+.email-draft-item strong {
+    overflow-wrap: anywhere;
+
+    color: #e7edf4;
+
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.email-draft-item span {
+    color: var(--df-text-dim);
+
+    font-size: 0.73rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .email-send-footer {
+        gap: 0.65rem;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+
+    .email-send-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+    }
+
+    .email-save-draft-button,
+    .email-send-button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .recipient-field {
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .recipient-chips {
+        flex-wrap: wrap;
+    }
+
+    .email-drafts-section {
+        margin-top: 1.5rem;
+    }
+
+    .email-draft-item {
+        padding: 0.75rem;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — SMALL PHONES
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .recipient-chip {
+        font-size: 0.7rem;
+    }
+
+    .recipient-chip-remove {
+        width: 26px;
+        height: 26px;
+    }
+
+    .email-draft-item strong {
+        font-size: 0.8rem;
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .email-save-draft-button,
+    .email-draft-item,
+    .recipient-chip-remove {
+        transition: none;
+    }
+
 }
 
 
@@ -901,15 +1197,6 @@
         flex: 1 1 100px;
     }
 
-    .email-send-footer {
-
-        justify-content: stretch;
-    }
-
-    .email-send-button {
-
-        width: 100%;
-    }
 
 }
 
