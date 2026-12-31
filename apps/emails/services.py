@@ -59,7 +59,6 @@ def send_email(
     Send an email through the authenticated
     user's Gmail account.
     """
-
     service = get_gmail_service(user)
 
     message = EmailMessage()
@@ -86,23 +85,31 @@ def send_email(
 
         for uploaded_file in attachments:
 
-            file_data = uploaded_file.read()
+            if hasattr(uploaded_file, "original_name"):
+                uploaded_file.file.open("rb")
+                file_data = uploaded_file.file.read()
+                uploaded_file.file.close()
+            else:
+                file_data = uploaded_file.read()
 
             content_type = (
-                uploaded_file.content_type
+                getattr(uploaded_file, "content_type", None)
+                or getattr(uploaded_file, "file_type", None)
                 or "application/octet-stream"
             )
 
-            maintype, subtype = content_type.split(
-                "/",
-                1,
+            maintype, subtype = content_type.split("/", 1)
+
+            filename = (
+                getattr(uploaded_file, "original_name", None)
+                or uploaded_file.name
             )
 
             message.add_attachment(
                 file_data,
                 maintype=maintype,
                 subtype=subtype,
-                filename=uploaded_file.name,
+                filename=filename,
             )
 
     # Convert email to Gmail API format.

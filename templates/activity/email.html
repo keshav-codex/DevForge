@@ -113,7 +113,7 @@
                 type="hidden"
                 name="email_id"
                 id="email-id"
-                value="{{ draft.id|default:'' }}"
+                value="{{ selected_email.id|default:'' }}"
             >
             
             <!-- =================================================
@@ -495,6 +495,27 @@
                     class="email-attachment-list"
                 ></div>
 
+                {% if existing_attachments %}
+                    <div class="email-attachment-list">
+                        <strong>Previously attached files</strong>
+
+                        {% for attachment in existing_attachments %}
+                            <div class="email-attachment-item">
+                                <span>{{ attachment.original_name }}</span>
+
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        name="remove_attachments"
+                                        value="{{ attachment.id }}"
+                                    >
+                                    Remove
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
             </div>
 
 
@@ -526,13 +547,13 @@
 
         </form>
 
-        {% if draft %}
-            {{ draft.to|json_script:"draft-to-data" }}
-            {{ draft.cc|json_script:"draft-cc-data" }}
-            {{ draft.bcc|json_script:"draft-bcc-data" }}
+       {% if selected_email %}
+            {{ selected_email.to|json_script:"draft-to-data" }}
+            {{ selected_email.cc|json_script:"draft-cc-data" }}
+            {{ selected_email.bcc|json_script:"draft-bcc-data" }}
         {% endif %}
 
-            <!-- =================================================
+        <!-- =================================================
              SAVED DRAFTS
         ================================================== -->
 
@@ -572,6 +593,29 @@
 
             {% endif %}
 
+        </section>
+
+    
+        <!-- =================================================
+             Failed Emails
+        ================================================== -->
+
+        <section class="email-drafts-section">
+            <h2>Failed Emails</h2>
+
+            {% if failed_emails %}
+                <div class="email-drafts-list">
+                    {% for email in failed_emails %}
+                        <a href="?failed={{ email.id }}" class="email-draft-item">
+                            <strong>{{ email.subject|default:"No Subject" }}</strong>
+                            <span>Status: Failed</span>
+                            <span>Last updated: {{ email.updated_at|date:"d M Y, h:i A" }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No failed emails.</p>
+            {% endif %}
         </section>
 
     </section>

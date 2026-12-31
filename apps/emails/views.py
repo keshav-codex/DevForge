@@ -42,6 +42,16 @@ def get_connected_email(user):
         "",
     )
 
+def remove_email_attachments(email_record, profile, attachment_ids):
+    attachments = email_record.attachments.filter(
+        id__in=attachment_ids,
+        profile=profile,
+        source="email",
+    )
+
+    for attachment in attachments:
+        attachment.file.delete(save=False)
+        attachment.delete()
 
 @login_required
 def activity(request):
@@ -70,10 +80,14 @@ def activity(request):
     # GET
     # =========================================================
 
+ 
     if request.method == "GET":
 
         draft_id = request.GET.get("draft")
+        failed_id = request.GET.get("failed")
+
         draft = None
+        failed_email = None
 
         if draft_id:
             draft = get_object_or_404(
@@ -83,21 +97,36 @@ def activity(request):
                 status="draft",
             )
 
+        elif failed_id:
+            failed_email = get_object_or_404(
+                Email,
+                id=failed_id,
+                profile=profile,
+                status="failed",
+            )
+
         drafts = Email.objects.filter(
             profile=profile,
             status="draft",
         ).order_by("-updated_at")
 
-        form = EmailActivityForm(
-            initial={
-                "subject": draft.subject,
-                "body": draft.body,
-            } if draft else None
+        failed_emails = Email.objects.filter(
+            profile=profile,
+            status="failed",
+        ).order_by("-updated_at")
+
+        selected_email = draft or failed_email
+        existing_attachments = (
+        selected_email.attachments.filter(source="email")
+        if selected_email else []
         )
 
-        print("DRAFTS SENT TO TEMPLATE:", list(
-            drafts.values_list("id", "subject")
-        ))
+        form = EmailActivityForm(
+            initial={
+                "subject": selected_email.subject,
+                "body": selected_email.body,
+            } if selected_email else None
+        )
 
         return render(
             request,
@@ -107,9 +136,12 @@ def activity(request):
                 "connected_email": connected_email,
                 "draft": draft,
                 "drafts": drafts,
+                "failed_emails": failed_emails,
+                "failed_email": failed_email,
+                "selected_email": selected_email,
+                "existing_attachments": existing_attachments,
             },
         )
-
 
     # =========================================================
     # SAVE EMAIL DRAFT
@@ -175,6 +207,12 @@ def activity(request):
 
             email_record.status = "draft"
             email_record.save()
+
+            remove_email_attachments(
+                email_record,
+                profile,
+                request.POST.getlist("remove_attachments"),
+            )
 
             # Save newly uploaded attachments.
             for uploaded_file in uploaded_files:
@@ -439,15 +477,15 @@ def activity(request):
     # CREATE OR UPDATE EMAIL RECORD
     # =========================================================
 
-    draft_id = request.POST.get("email_id")
+    email_id = request.POST.get("email_id")
 
-    if draft_id:
+    if email_id:
 
         email_record = get_object_or_404(
             Email,
-            id=draft_id,
+            id=email_id,
             profile=profile,
-            status="draft",
+            status__in=["draft", "failed"],
         )
 
         email_record.to = to
@@ -471,12 +509,24 @@ def activity(request):
             status="pending",
         )
 
+    remove_email_attachments(
+            email_record,
+            profile,
+            request.POST.getlist("remove_attachments"),
+        )
+
+        
+
     # =========================================================
     # SEND EMAIL
     # =========================================================
 
     try:
 
+        attachments_to_send = list(
+            email_record.attachments.filter(source="email")
+            ) + uploaded_files
+        
         result = send_email(
             user=request.user,
             to=to,
@@ -484,7 +534,7 @@ def activity(request):
             bcc=bcc,
             subject=subject,
             body=body,
-            attachments=uploaded_files,
+            attachments=attachments_to_send,
         )
 
         email_record.message_id = result.get(
@@ -496,6 +546,7 @@ def activity(request):
         email_record.sent_at = timezone.now()
 
         email_record.save()
+
 
         # =====================================================
         # SAVE ATTACHMENTS
