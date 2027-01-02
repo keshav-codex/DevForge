@@ -4,6 +4,7 @@ import { initEmailRecipients } from "./email_partial/email_recipients.js";
 import { initEmailAttachments } from "./email_partial/email_attachments.js";
 import { initEmailAI } from "./email_partial/email_ai.js";
 import { initEmailValidation } from "./email_partial/email_validation.js";
+import { initEmailAutosave } from "./email_partial/email_autosave.js";  
 
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -20,6 +21,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Initialise recipient functionality.
     const recipientData = initEmailRecipients();
+
+    // Initialise automatic draft saving.
+    initEmailAutosave(form, recipientData);
 
     // Initialise attachment functionality.
     initEmailAttachments();

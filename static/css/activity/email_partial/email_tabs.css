@@ -52,6 +52,44 @@
     display: none !important;
 }
 
+/* New Email navigation link */
+.email-tab[href*="tab=compose"] {
+    text-decoration: none;
+    color: inherit;
+}
+
+.email-tab[href*="tab=compose"]:hover {
+    text-decoration: none;
+}
+
+.email-back-link {
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+    margin-top: 20px;
+}
+
+.email-back-link:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Remove default anchor styling in email navigation */
+.email-tabs a.email-tab,
+.email-tabs a.email-tab:visited,
+.email-tabs a.email-tab:hover,
+.email-tabs a.email-tab:focus {
+    text-decoration: none;
+}
+
+.email-tabs a.email-tab {
+    color: var(--df-text-dim);
+}
+
+.email-tabs a.email-tab.active {
+    color: var(--df-spark-400);
+}
+
 /* Responsive */
 
 @media (max-width: 640px) {

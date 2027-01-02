@@ -69,7 +69,10 @@
             {{ email.body|linebreaks }}
         </div>
 
-        <a href="{% url 'email_activity' %}?tab=sent">
+        <a
+            href="{% url 'email_activity' %}?tab=sent"
+            class="email-back-link"
+        >
             ← Back to Sent Emails
         </a>
 

@@ -54,7 +54,7 @@
             class="email-ai-instruction"
             rows="5"
             placeholder="Example: Write a professional email asking HR about Python internship opportunities."
-        ></textarea>
+        >{{ ai_instruction|default:'' }}</textarea>
     </div>
 
     <input

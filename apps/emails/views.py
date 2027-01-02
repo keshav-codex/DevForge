@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.http import JsonResponse
 
 from django.shortcuts import (
     get_object_or_404,
@@ -178,7 +179,30 @@ def save_email_attachments(email_record, profile, uploaded_files):
             file_size=uploaded_file.size,
         )
 
+def validate_email_attachment_total(existing_attachments, uploaded_files):
+    """
+    Validate the total number and size of email attachments.
+    """
 
+    total_files = len(existing_attachments) + len(uploaded_files)
+
+    if total_files > File.MAX_FILES:
+        raise ValidationError(
+            "You can have a maximum of 5 email attachments."
+        )
+
+    total_size = sum(
+        attachment.file_size
+        for attachment in existing_attachments
+    ) + sum(
+        uploaded_file.size
+        for uploaded_file in uploaded_files
+    )
+
+    if total_size > File.MAX_TOTAL_SIZE:
+        raise ValidationError(
+            "The total email attachment size cannot exceed 10 MB."
+        )
 
 @login_required
 def activity(request):
@@ -276,6 +300,54 @@ def activity(request):
             ),
         )
 
+        # Automatically save email draft.
+    if request.POST.get("email_action") == "auto_save":
+
+        to = request.POST.getlist("to")
+        cc = request.POST.getlist("cc")
+        bcc = request.POST.getlist("bcc")
+
+        subject = request.POST.get("subject", "").strip()
+        body = request.POST.get("body", "").strip()
+
+        # Do not create an empty draft.
+        if not any([to, cc, bcc, subject, body]) and not (
+            selected_email and selected_email.status == "draft"
+        ):
+            return JsonResponse({
+                "saved": False,
+            })
+
+        # Update an existing draft.
+        if selected_email and selected_email.status == "draft":
+
+            email_record = selected_email
+
+            email_record.to = to
+            email_record.cc = cc
+            email_record.bcc = bcc
+            email_record.subject = subject
+            email_record.body = body
+
+            email_record.save()
+
+        else:
+
+            # Create a new draft.
+            email_record = Email.objects.create(
+                profile=profile,
+                to=to,
+                cc=cc,
+                bcc=bcc,
+                subject=subject,
+                body=body,
+                status="draft",
+            )
+
+        return JsonResponse({
+            "saved": True,
+            "email_id": email_record.id,
+        })
     
     # Save email draft.
     if request.POST.get("email_action") == "save_draft":
@@ -404,6 +476,7 @@ def activity(request):
                 uploaded_files
             )
 
+            # Get saved attachments, excluding those marked for removal.
             existing_attachments = []
 
             if selected_email:
@@ -417,11 +490,62 @@ def activity(request):
                     )
                 )
 
+            # Validate saved and newly uploaded attachments together.
+            validate_email_attachment_total(
+                existing_attachments,
+                uploaded_files,
+            )
+
+            # Create a draft if this is a new email.
+            if not selected_email:
+
+                selected_email = Email.objects.create(
+                    profile=profile,
+                    to=request.POST.getlist("to"),
+                    cc=request.POST.getlist("cc"),
+                    bcc=request.POST.getlist("bcc"),
+                    subject=subject,
+                    body=body,
+                    status="draft",
+                )
+
+            else:
+
+                # Update the selected email details.
+                selected_email.to = request.POST.getlist("to")
+                selected_email.cc = request.POST.getlist("cc")
+                selected_email.bcc = request.POST.getlist("bcc")
+                selected_email.subject = subject
+                selected_email.body = body
+                selected_email.save()
+
+            # Remove attachments selected by the user.
+            remove_email_attachments(
+                selected_email,
+                profile,
+                request.POST.getlist("remove_attachments"),
+            )
+
+            # Save newly uploaded attachments.
+            save_email_attachments(
+                selected_email,
+                profile,
+                uploaded_files,
+            )
+
+            # Get all remaining saved attachments.
+            existing_attachments = list(
+                selected_email.attachments.filter(
+                    profile=profile,
+                    source="email",
+                )
+            )
+
             ai_response = generate_email_assistance(
                 instruction=instruction,
                 subject=subject,
                 body=body,
-                attachments=existing_attachments + uploaded_files,
+                attachments=existing_attachments,
             )
 
         except ValidationError as error:
@@ -455,7 +579,7 @@ def activity(request):
                     error="Unable to generate an AI response. Please try again.",
                 ),
             )
-
+        
         return render(
             request,
             "activity/email.html",
@@ -467,6 +591,7 @@ def activity(request):
                 request=request,
                 ai_response=json.dumps(ai_response),
                 ai_action=ai_action,
+                ai_instruction=instruction,
             ),
         )
 
