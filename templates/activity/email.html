@@ -125,7 +125,11 @@
 
             </form>
 
-            {% if selected_email %}
+            {% if recipient_data %}
+                {{ recipient_data.to|json_script:"draft-to-data" }}
+                {{ recipient_data.cc|json_script:"draft-cc-data" }}
+                {{ recipient_data.bcc|json_script:"draft-bcc-data" }}
+            {% elif selected_email %}
                 {{ selected_email.to|json_script:"draft-to-data" }}
                 {{ selected_email.cc|json_script:"draft-cc-data" }}
                 {{ selected_email.bcc|json_script:"draft-bcc-data" }}

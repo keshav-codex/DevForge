@@ -1,0 +1,232 @@
+
+/* Responsive Layout */
+
+@media (max-width: 576px) {
+    .email-draft-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .email-delete-form {
+        align-self: flex-end;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .email-send-footer {
+        gap: 0.65rem;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+
+    .email-send-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+    }
+
+    .email-save-draft-button,
+    .email-send-button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .recipient-field {
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .recipient-chips {
+        flex-wrap: wrap;
+    }
+
+    .email-drafts-section {
+        margin-top: 1.5rem;
+    }
+
+    .email-draft-item {
+        padding: 0.75rem;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — SMALL PHONES
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .recipient-chip {
+        font-size: 0.7rem;
+    }
+
+    .recipient-chip-remove {
+        width: 26px;
+        height: 26px;
+    }
+
+    .email-draft-item strong {
+        font-size: 0.8rem;
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .email-save-draft-button,
+    .email-draft-item,
+    .recipient-chip-remove {
+        transition: none;
+    }
+
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    #email-activity-container {
+
+        width: min(
+            calc(100% - 2rem),
+            1200px
+        );
+
+        padding-top: 2.75rem;
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+
+    #email-activity-container {
+
+        width: calc(100% - 1.25rem);
+
+        padding-top: 2.25rem;
+        padding-bottom: 3rem;
+    }
+
+    #email-activity-header {
+
+        margin-bottom: 1.75rem;
+    }
+
+    #email-activity-header h1 {
+
+        font-size: clamp(
+            1.9rem,
+            8vw,
+            2.35rem
+        );
+
+        letter-spacing: -0.025em;
+    }
+
+    #email-activity-header > p {
+
+        font-size: 0.88rem;
+    }
+
+    #email-composer {
+
+        padding: 1rem;
+    }
+
+    .email-message-header {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 0.65rem;
+    }
+
+    .email-ai-actions {
+
+        width: 100%;
+    }
+
+    .ai-action-button {
+
+        flex: 1 1 100px;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL PHONES
+========================================================= */
+
+@media (max-width: 380px) {
+
+    #email-activity-container {
+
+        width: calc(100% - 1rem);
+
+        padding-top: 2rem;
+    }
+
+    #email-activity-header h1 {
+
+        font-size: 1.75rem;
+    }
+
+    #email-composer {
+
+        padding: 0.9rem;
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #email-activity-header h1 {
+
+        animation: none;
+
+        background-position: 50% 50%;
+    }
+
+    .email-send-button,
+    .ai-action-button,
+    .recipient-action,
+    .ai-assist-button {
+
+        transition: none;
+    }
+
+}

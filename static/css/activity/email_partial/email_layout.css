@@ -1,0 +1,133 @@
+
+/* =========================================================
+   EMAIL PAGE LAYOUT
+========================================================= */
+
+/* PAGE FOUNDATION */
+
+#email-activity-container {
+    width: min(
+        calc(100% - (var(--df-content-padding) * 2)),
+        var(--df-content-width)
+    );
+
+    margin-inline: auto;
+    padding-top: clamp(2.75rem, 5vw, 4.5rem);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+/* PAGE HEADER */
+
+#email-activity-header {
+    width: 100%;
+    margin: 0 0 clamp(2rem, 3vw, 3rem);
+}
+
+/* MAIN HEADING */
+
+#email-activity-header h1 {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+
+    font-family: var(--df-font-display);
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    font-weight: 700;
+
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+
+    background: linear-gradient(
+        105deg,
+        #ffffff 0%,
+        #ffffff 20%,
+        #ffa35c 34%,
+        #ff7a45 44%,
+        #ff5b2e 50%,
+        #4fd1ff 62%,
+        #6fe3ff 72%,
+        #ffffff 88%,
+        #ffffff 100%
+    );
+
+    background-size: 300% 100%;
+    background-position: 0% 50%;
+
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+
+    animation:
+        email-title-animation
+        7s
+        cubic-bezier(0.45, 0, 0.55, 1)
+        infinite;
+}
+
+/* HEADING ANIMATION */
+
+@keyframes email-title-animation {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    25% {
+        background-position: 35% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    75% {
+        background-position: 65% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* HEADER DESCRIPTION */
+
+#email-activity-header > p:not(.email-sender-info) {
+    width: 100%;
+    max-width: 720px;
+
+    margin: 0.75rem 0 0;
+
+    color: var(--df-text-muted);
+
+    font-family: var(--df-font-body);
+    font-size: clamp(0.9rem, 1vw, 1.05rem);
+
+    line-height: 1.7;
+}
+
+/* CONNECTED EMAIL INFORMATION */
+
+#email-activity-header .email-sender-info {
+    margin: 0.65rem 0 0;
+
+    color: var(--df-text-dim);
+
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+#email-activity-header .email-sender-info strong {
+    color: #dfe5ed;
+    font-weight: 600;
+}
+
+/* EMAIL COMPOSER */
+
+#email-composer {
+    width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+    margin-inline: 0;
+}

@@ -443,6 +443,11 @@ def activity(request):
                 "connected_email": connected_email,
                 "ai_response": ai_response,
                 "ai_action": ai_action,
+                "recipient_data": {
+                    "to": request.POST.getlist("to"),
+                    "cc": request.POST.getlist("cc"),
+                    "bcc": request.POST.getlist("bcc"),
+                },
             },
         )
 

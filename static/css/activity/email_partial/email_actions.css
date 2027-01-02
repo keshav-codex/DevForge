@@ -1,0 +1,284 @@
+
+/* =========================================================
+   FIELD ERRORS
+========================================================= */
+
+.field-error {
+
+    margin-top: 0.4rem;
+
+    color: #ff9a78;
+
+    font-size: 0.76rem;
+}
+
+
+/* =========================================================
+   EMAIL MESSAGES
+========================================================= */
+
+.email-message {
+
+    width: 100%;
+
+    margin-bottom: 1rem;
+
+    padding: 0.8rem 1rem;
+
+    box-sizing: border-box;
+
+    border-radius: var(--df-radius-sm);
+
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.email-message-success {
+
+    color: #bdefff;
+
+    background: rgba(79, 209, 255, 0.06);
+
+    border: 1px solid rgba(79, 209, 255, 0.18);
+}
+
+.email-message-error {
+
+    color: #ffad94;
+
+    background: rgba(255, 91, 46, 0.07);
+
+    border: 1px solid rgba(255, 91, 46, 0.25);
+}
+
+
+/* =========================================================
+   SEND BUTTON
+========================================================= */
+
+.email-send-button {
+
+    min-width: 130px;
+
+    min-height: 44px;
+
+    padding: 0.7rem 1.15rem;
+
+    color: #ffffff;
+
+    background: linear-gradient(
+        105deg,
+        var(--df-ember-500),
+        var(--df-ember-600)
+    );
+
+    border: 1px solid rgba(255, 163, 92, 0.35);
+
+    border-radius: var(--df-radius-sm);
+
+    font-family: var(--df-font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        transform var(--df-duration) var(--df-ease),
+        box-shadow var(--df-duration) var(--df-ease),
+        border-color var(--df-duration) var(--df-ease);
+}
+
+.email-send-button:hover {
+
+    transform: translateY(-1px);
+
+    border-color: rgba(111, 227, 255, 0.45);
+
+    box-shadow:
+        0 10px 28px rgba(255, 91, 46, 0.18),
+        0 0 20px rgba(79, 209, 255, 0.08);
+}
+
+.email-send-button:active {
+
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   EMAIL ACTION BUTTONS
+========================================================= */
+
+.email-send-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+
+    border-top: 1px solid var(--df-border-soft);
+}
+
+/* Secondary Save Draft button */
+
+.email-save-draft-button {
+    min-width: 130px;
+    min-height: 44px;
+
+    padding: 0.7rem 1.15rem;
+
+    color: var(--df-spark-400);
+
+    background: rgba(79, 209, 255, 0.07);
+
+    border: 1px solid rgba(79, 209, 255, 0.28);
+    border-radius: var(--df-radius-sm);
+
+    font-family: var(--df-font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.email-save-draft-button:hover {
+    color: #ffffff;
+
+    background: rgba(79, 209, 255, 0.14);
+
+    border-color: rgba(79, 209, 255, 0.55);
+
+    transform: translateY(-1px);
+}
+
+.email-save-draft-button:active {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   SAVED DRAFTS
+========================================================= */
+
+.email-drafts-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+
+    border-top: 1px solid var(--df-border-soft);
+}
+
+.email-drafts-section h2 {
+    margin: 0 0 1rem;
+
+    color: #dfe5ed;
+
+    font-family: var(--df-font-body);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.email-drafts-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.65rem;
+
+    width: 100%;
+}
+
+.email-draft-item {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.35rem;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0.85rem 1rem;
+
+    box-sizing: border-box;
+
+    color: var(--df-text-primary);
+    text-decoration: none;
+
+    background: rgba(255, 255, 255, 0.025);
+
+    border: 1px solid var(--df-border);
+    border-radius: var(--df-radius-sm);
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.email-draft-item:hover {
+    color: #ffffff;
+
+    background: rgba(79, 209, 255, 0.045);
+
+    border-color: rgba(79, 209, 255, 0.35);
+}
+
+.email-draft-item strong {
+    overflow-wrap: anywhere;
+
+    color: #e7edf4;
+
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.email-draft-item span {
+    color: var(--df-text-dim);
+
+    font-size: 0.73rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   DRAFT AND FAILED EMAIL ROW
+========================================================= */
+
+.email-draft-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.email-draft-row .email-draft-item {
+    flex: 1;
+    min-width: 0;
+}
+
+.email-delete-form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.email-delete-button {
+    padding: 8px 14px;
+    border: 1px solid #a94444;
+    border-radius: var(--df-radius-sm);
+    background: transparent;
+    color: #e57373;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.email-delete-button:hover {
+    background: #a94444;
+    color: #ffffff;
+}

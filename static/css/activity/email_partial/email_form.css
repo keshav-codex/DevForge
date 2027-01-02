@@ -1,0 +1,110 @@
+
+/* =========================================================
+   EMAIL FORM
+========================================================= */
+
+#email-activity-form {
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* =========================================================
+   FORM ROW
+========================================================= */
+
+#email-activity-form .email-form-row {
+
+    width: 100%;
+    min-width: 0;
+
+    margin-bottom: 1.25rem;
+}
+
+
+/* =========================================================
+   FIELD LABEL
+========================================================= */
+
+#email-activity-form .email-field-label {
+
+    display: block;
+
+    margin-bottom: 0.5rem;
+
+    color: #dfe5ed;
+
+    font-family: var(--df-font-body);
+
+    font-size: 0.82rem;
+    font-weight: 600;
+
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   NORMAL FORM INPUTS
+========================================================= */
+
+#email-activity-form input[type="text"],
+#email-activity-form input[type="email"],
+#email-activity-form input[type="number"],
+#email-activity-form select,
+#email-activity-form textarea {
+
+    width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    color: var(--df-text-primary);
+
+    background: var(--df-bg-surface);
+
+    border: 1px solid var(--df-border);
+
+    border-radius: var(--df-radius-sm);
+
+    outline: none;
+
+    transition:
+        border-color var(--df-duration) var(--df-ease),
+        box-shadow var(--df-duration) var(--df-ease),
+        background-color var(--df-duration) var(--df-ease);
+}
+
+#email-activity-form input[type="text"],
+#email-activity-form input[type="email"],
+#email-activity-form input[type="number"],
+#email-activity-form select {
+
+    min-height: 44px;
+
+    padding: 0.7rem 0.85rem;
+}
+
+#email-activity-form textarea {
+
+    padding: 0.85rem;
+
+    resize: vertical;
+}
+
+#email-activity-form input:hover,
+#email-activity-form textarea:hover,
+#email-activity-form select:hover {
+
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+#email-activity-form input:focus,
+#email-activity-form textarea:focus,
+#email-activity-form select:focus {
+
+    border-color: rgba(79, 209, 255, 0.55);
+
+    box-shadow:
+        0 0 0 3px rgba(79, 209, 255, 0.10),
+        0 0 18px rgba(79, 209, 255, 0.06);
+}

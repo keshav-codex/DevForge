@@ -9,9 +9,11 @@ export function initEmailTabs() {
             // Update active tab button.
             tabButtons.forEach((tab) => {
                 tab.classList.remove("active");
+                tab.setAttribute("aria-selected", "false");
             });
 
             button.classList.add("active");
+            button.setAttribute("aria-selected", "true");
 
             // Show selected content.
             tabContents.forEach((content) => {

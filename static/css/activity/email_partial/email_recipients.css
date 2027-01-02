@@ -1,0 +1,247 @@
+
+/* =========================================================
+   RECIPIENT FIELD
+========================================================= */
+
+.recipient-field {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 0.4rem;
+
+    width: 100%;
+    min-height: 44px;
+
+    padding: 0.45rem 0.65rem;
+
+    box-sizing: border-box;
+
+    background: var(--df-bg-surface);
+
+    border: 1px solid var(--df-border);
+
+    border-radius: var(--df-radius-sm);
+
+    transition:
+        border-color var(--df-duration) var(--df-ease),
+        box-shadow var(--df-duration) var(--df-ease);
+}
+
+.recipient-field:focus-within {
+
+    border-color: rgba(79, 209, 255, 0.55);
+
+    box-shadow:
+        0 0 0 3px rgba(79, 209, 255, 0.10),
+        0 0 18px rgba(79, 209, 255, 0.06);
+}
+
+
+/* =========================================================
+   RECIPIENT CHIPS
+========================================================= */
+
+.recipient-chips {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 0.35rem;
+}
+
+
+/* =========================================================
+   RECIPIENT INPUT
+========================================================= */
+
+.recipient-input {
+
+    flex: 1 1 160px;
+
+    min-width: 120px;
+
+    padding: 0.25rem 0.15rem;
+
+    color: var(--df-text-primary);
+
+    background: transparent;
+
+    border: 0;
+
+    outline: none;
+
+    box-shadow: none;
+}
+
+.recipient-input:focus {
+
+    border: 0;
+
+    outline: none;
+
+    box-shadow: none;
+}
+
+
+/* =========================================================
+   RECIPIENT INPUT — REMOVE INNER BORDER
+========================================================= */
+
+#email-activity-form .recipient-input {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+#email-activity-form .recipient-input:focus {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+
+/* =========================================================
+   CC / BCC ACTIONS
+========================================================= */
+
+.email-recipient-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 0.75rem;
+
+    margin-top: -0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.recipient-action {
+
+    padding: 0;
+
+    color: var(--df-spark-500);
+
+    background: transparent;
+
+    border: 0;
+
+    font-size: 0.78rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.recipient-action:hover {
+
+    color: var(--df-spark-400);
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   HIDDEN RECIPIENT SECTIONS
+========================================================= */
+
+.recipient-hidden {
+    display: none;
+}
+
+
+/* =========================================================
+   RECIPIENT CHIPS — ADDITIONAL STYLING
+========================================================= */
+
+.recipient-chips {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.recipient-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    max-width: 100%;
+    min-width: 0;
+
+    padding: 0.3rem 0.4rem 0.3rem 0.65rem;
+
+    color: var(--df-text-primary);
+
+    background: #252d38;
+
+    border: 1px solid #3b4858;
+    border-radius: 6px;
+
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+.recipient-chip-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   VISIBLE REMOVE BUTTON
+========================================================= */
+
+.recipient-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 25px;
+    height: 25px;
+
+    padding: 0;
+
+    color: #ff9a78;
+
+    background: rgba(255, 91, 46, 0.12);
+
+    border: 1px solid rgba(255, 91, 46, 0.25);
+    border-radius: 5px;
+
+    font-family: Arial, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.recipient-chip-remove:hover {
+    color: #ffffff;
+
+    background: rgba(255, 91, 46, 0.28);
+
+    border-color: rgba(255, 91, 46, 0.65);
+}
+
+.recipient-chip-remove:focus-visible {
+    outline: 2px solid var(--df-spark-400);
+    outline-offset: 2px;
+}
