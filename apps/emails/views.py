@@ -382,6 +382,24 @@ def activity(request):
                 uploaded_files
             )
 
+            existing_attachments = []
+
+            if selected_email:
+
+                existing_attachments = list(
+                    selected_email.attachments.filter(
+                        profile=profile,
+                        source="email",
+                    ).exclude(
+                        id__in=request.POST.getlist("remove_attachments")
+                    )
+                )
+
+            validate_email_attachment_total(
+                existing_attachments,
+                uploaded_files,
+            )
+
         except ValidationError as error:
 
             return render(
@@ -660,6 +678,24 @@ def activity(request):
 
         uploaded_files = validate_uploaded_files(
             uploaded_files
+        )
+
+        existing_attachments = []
+
+        if selected_email:
+
+            existing_attachments = list(
+                selected_email.attachments.filter(
+                    profile=profile,
+                    source="email",
+                ).exclude(
+                    id__in=request.POST.getlist("remove_attachments")
+                )
+            )
+
+        validate_email_attachment_total(
+            existing_attachments,
+            uploaded_files,
         )
 
     except ValidationError as error:
