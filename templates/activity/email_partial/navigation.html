@@ -1,49 +1,50 @@
-{% if email_detail %}
-
 <nav class="email-tabs" aria-label="Email sections">
 
-    <a class="email-tab" href="{% url 'email_activity' %}?tab=compose">
-        Compose
-    </a>
+    {% if email_detail %}
 
-    <a class="email-tab" href="{% url 'email_activity' %}?tab=drafts">
-        Drafts
-    </a>
+        <a class="email-tab"
+           href="{% url 'email_activity' %}?tab=compose">
+            New Email
+        </a>
 
-    <a class="email-tab active" href="{% url 'email_activity' %}?tab=sent" aria-current="page">
-        Sent
-    </a>
+        <a class="email-tab"
+           href="{% url 'email_activity' %}?tab=drafts">
+            Drafts
+        </a>
 
-    <a class="email-tab" href="{% url 'email_activity' %}?tab=failed">
-        Failed
-    </a>
+        <a class="email-tab active"
+           href="{% url 'email_activity' %}?tab=sent"
+           aria-current="page">
+            Sent
+        </a>
+
+        <a class="email-tab"
+           href="{% url 'email_activity' %}?tab=failed">
+            Failed
+        </a>
+
+    {% else %}
+
+        <button type="button" class="email-tab active"
+                data-email-tab="compose" aria-selected="true">
+            New Email
+        </button>
+
+        <button type="button" class="email-tab"
+                data-email-tab="drafts" aria-selected="false">
+            Drafts
+        </button>
+
+        <button type="button" class="email-tab"
+                data-email-tab="sent" aria-selected="false">
+            Sent
+        </button>
+
+        <button type="button" class="email-tab"
+                data-email-tab="failed" aria-selected="false">
+            Failed
+        </button>
+
+    {% endif %}
 
 </nav>
-
-{% else %}
-
-<nav class="email-tabs" aria-label="Email sections">
-
-    <a
-        class="email-tab"
-        href="{% url 'email_activity' %}?tab=compose"
-        aria-current="page"
-    >
-        New Email
-    </a>
-
-    <button type="button" class="email-tab" data-email-tab="drafts" aria-selected="false">
-        Drafts
-    </button>
-
-    <button type="button" class="email-tab" data-email-tab="sent" aria-selected="false">
-        Sent
-    </button>
-
-    <button type="button" class="email-tab" data-email-tab="failed" aria-selected="false">
-        Failed
-    </button>
-
-</nav>
-
-{% endif %}

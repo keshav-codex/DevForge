@@ -9,6 +9,9 @@ from apps.ai.services import (
 
 from apps.files.models import File
 from apps.files.services import extract_text
+from django.core.exceptions import ValidationError
+
+from apps.files.validators import validate_uploaded_files
 
 @login_required
 def activity(request):
@@ -31,38 +34,26 @@ def activity(request):
             # FILE VALIDATION
             # =================================================
 
-            if len(uploaded_files) > 5:
+            try:
+                uploaded_files = validate_uploaded_files(
+                    uploaded_files,
+                    allowed_extensions={
+                        ".pdf",
+                        ".docx",
+                        ".txt",
+                    },
+                )
+
+            except ValidationError as error:
 
                 return render(
                     request,
                     "activity/ai.html",
                     {
                         "form": form,
-                        "error": (
-                            "You can upload a maximum of 5 files."
-                        ),
+                        "error": error.messages[0],
                     },
                 )
-
-
-            total_size = sum(
-                uploaded_file.size
-                for uploaded_file in uploaded_files
-            )
-
-            if total_size > 10 * 1024 * 1024:
-
-                return render(
-                    request,
-                    "activity/ai.html",
-                    {
-                        "form": form,
-                        "error": (
-                            "Total file size cannot exceed 10 MB."
-                        ),
-                    },
-                )
-
 
             # =================================================
             # EXTRACT DOCUMENT TEXT

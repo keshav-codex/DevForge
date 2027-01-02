@@ -85,12 +85,30 @@ export function initEmailAI(form) {
             const subjectField = document.getElementById("id_subject");
             const bodyField = document.getElementById("id_body");
 
-            if (subjectField && response.subject) {
+            // Update subject and notify autosave.
+            if (
+                subjectField &&
+                response.subject !== undefined &&
+                subjectField.value !== response.subject
+            ) {
                 subjectField.value = response.subject;
+
+                subjectField.dispatchEvent(
+                    new Event("input", { bubbles: true })
+                );
             }
 
-            if (bodyField && response.body) {
+            // Update body and notify autosave.
+            if (
+                bodyField &&
+                response.body !== undefined &&
+                bodyField.value !== response.body
+            ) {
                 bodyField.value = response.body;
+
+                bodyField.dispatchEvent(
+                    new Event("input", { bubbles: true })
+                );
             }
 
             showAIMessage("AI result added to the email fields.");

@@ -282,6 +282,8 @@ def activity(request):
                         "Please enter an instruction "
                         "for the AI assistant."
                     ),
+                    ai_instruction=instruction,
+                    ai_action=ai_action,
                 ),
             )
 
@@ -296,6 +298,8 @@ def activity(request):
                     selected_email=selected_email,
                     request=request,
                     error="Please check the email details.",
+                    ai_instruction=instruction,
+                    ai_action=ai_action,
                 ),
             )
 
@@ -387,6 +391,8 @@ def activity(request):
                     selected_email=selected_email,
                     request=request,
                     error=error.messages[0],
+                    ai_instruction=instruction,
+                    ai_action=ai_action,
                 ),
             )
 
@@ -406,6 +412,8 @@ def activity(request):
                         "Unable to generate an AI response. "
                         "Please try again."
                     ),
+                    ai_instruction=instruction,
+                    ai_action=ai_action,
                 ),
             )
 

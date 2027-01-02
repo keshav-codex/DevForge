@@ -1,3 +1,4 @@
+
 export function initEmailAutosave(form, recipientData) {
 
     const recipients = recipientData.recipients;
@@ -8,6 +9,7 @@ export function initEmailAutosave(form, recipientData) {
 
     let saveTimer = null;
     let isSaving = false;
+    let saveAgain = false;
 
     // Display autosave status.
     function showStatus(message) {
@@ -19,7 +21,11 @@ export function initEmailAutosave(form, recipientData) {
     // Automatically save the current email.
     async function saveDraft() {
 
-        if (isSaving) return;
+        // Do not lose changes made during an active request.
+        if (isSaving) {
+            saveAgain = true;
+            return;
+        }
 
         // Convert typed recipient addresses into chips.
         Object.keys(recipients).forEach((type) => {
@@ -36,7 +42,10 @@ export function initEmailAutosave(form, recipientData) {
             (recipient) => recipient.input?.value.trim()
         );
 
-        if (hasInvalidInput) return;
+        if (hasInvalidInput) {
+            showStatus("Please check recipient addresses");
+            return;
+        }
 
         const data = new FormData();
 
@@ -92,7 +101,7 @@ export function initEmailAutosave(form, recipientData) {
 
             } else {
 
-                showStatus("");
+                showStatus(result.error || "");
             }
 
         } catch (error) {
@@ -103,6 +112,12 @@ export function initEmailAutosave(form, recipientData) {
         } finally {
 
             isSaving = false;
+
+            // Run another save if changes occurred during the request.
+            if (saveAgain) {
+                saveAgain = false;
+                saveTimer = setTimeout(saveDraft, 0);
+            }
         }
     }
 
