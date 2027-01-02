@@ -676,5 +676,6 @@ def sent_email_detail(request, email_id):
             "connected_email": get_connected_email(
                 request.user
             ),
+            "email_detail": True,
         },
     )

@@ -1,0 +1,45 @@
+{% if email_detail %}
+
+<nav class="email-tabs" aria-label="Email sections">
+
+    <a class="email-tab" href="{% url 'email_activity' %}?tab=compose">
+        Compose
+    </a>
+
+    <a class="email-tab" href="{% url 'email_activity' %}?tab=drafts">
+        Drafts
+    </a>
+
+    <a class="email-tab active" href="{% url 'email_activity' %}?tab=sent" aria-current="page">
+        Sent
+    </a>
+
+    <a class="email-tab" href="{% url 'email_activity' %}?tab=failed">
+        Failed
+    </a>
+
+</nav>
+
+{% else %}
+
+<nav class="email-tabs" aria-label="Email sections">
+
+    <button type="button" class="email-tab active" data-email-tab="compose" aria-selected="true">
+        Compose
+    </button>
+
+    <button type="button" class="email-tab" data-email-tab="drafts" aria-selected="false">
+        Drafts
+    </button>
+
+    <button type="button" class="email-tab" data-email-tab="sent" aria-selected="false">
+        Sent
+    </button>
+
+    <button type="button" class="email-tab" data-email-tab="failed" aria-selected="false">
+        Failed
+    </button>
+
+</nav>
+
+{% endif %}

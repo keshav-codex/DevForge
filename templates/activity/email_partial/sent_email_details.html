@@ -24,6 +24,8 @@
         <p>Email Activity / Sent</p>
     </header>
 
+    {% include "activity/email_partial/navigation.html" with email_detail=True %}
+
     <section class="card">
 
         <h2>{{ email.subject|default:"No Subject" }}</h2>

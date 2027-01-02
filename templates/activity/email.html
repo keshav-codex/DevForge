@@ -33,47 +33,8 @@
         {% endif %}
     </header>
 
-    <!-- Email Navigation -->
-    <nav class="email-tabs" aria-label="Email sections">
-
-        <button
-            type="button"
-            class="email-tab active"
-            data-email-tab="compose"
-            aria-selected="true"
-        >
-            Compose
-        </button>
-
-        <button
-            type="button"
-            class="email-tab"
-            data-email-tab="drafts"
-            aria-selected="false"
-        >
-            Drafts
-        </button>
-
-        <button
-            type="button"
-            class="email-tab"
-            data-email-tab="sent"
-            aria-selected="false"
-        >
-            Sent
-        </button>
-
-        <button
-            type="button"
-            class="email-tab"
-            data-email-tab="failed"
-            aria-selected="false"
-        >
-            Failed
-        </button>
-
-    </nav>
-
+    {% include "activity/email_partial/navigation.html" %}
+    
     <!-- Compose Tab -->
     <div id="email-tab-compose" class="email-tab-content">
 
