@@ -37,7 +37,6 @@ export function initEmailAI(form) {
                 return;
             }
 
-            // AI instruction is required.
             if (!aiInstruction || !aiInstruction.value.trim()) {
                 aiInstruction?.focus();
                 return;
@@ -45,7 +44,6 @@ export function initEmailAI(form) {
 
             aiActionInput.value = action;
 
-            // Submit the existing email form.
             form.requestSubmit();
         });
     });
@@ -55,34 +53,73 @@ export function initEmailAI(form) {
 
     if (aiResponse) {
 
-        const responseText = aiResponse.textContent.trim();
+        try {
 
-        if (responseText) {
-            parseAIResponse(responseText);
+            const response = JSON.parse(aiResponse.value);
+            handleAIResponse(response);
+
+        } catch (error) {
+
+            console.error("EMAIL AI RESPONSE ERROR:", error);
+
+            showAIMessage(
+                "Unable to read the AI response. Please try again."
+            );
         }
     }
 
-    // Put AI response into subject and body fields.
-    function parseAIResponse(response) {
+    // Handle different AI response statuses.
+    function handleAIResponse(response) {
 
-        const subjectMatch = response.match(
-            /SUBJECT:\s*([\s\S]*?)(?=\n\s*BODY:|$)/i
-        );
-
-        const bodyMatch = response.match(
-            /BODY:\s*([\s\S]*)$/i
-        );
-
-        const subjectField = document.getElementById("id_subject");
-        const bodyField = document.getElementById("id_body");
-
-        if (subjectMatch && subjectField) {
-            subjectField.value = subjectMatch[1].trim();
+        if (!response || typeof response !== "object") {
+            showAIMessage("Invalid AI response.");
+            return;
         }
 
-        if (bodyMatch && bodyField) {
-            bodyField.value = bodyMatch[1].trim();
+        if (aiPanel) {
+            aiPanel.hidden = false;
         }
+
+        if (response.status === "ready") {
+
+            const subjectField = document.getElementById("id_subject");
+            const bodyField = document.getElementById("id_body");
+
+            if (subjectField && response.subject) {
+                subjectField.value = response.subject;
+            }
+
+            if (bodyField && response.body) {
+                bodyField.value = response.body;
+            }
+
+            showAIMessage("AI result added to the email fields.");
+
+        } else if (
+            ["clarification", "message", "error"].includes(response.status)
+        ) {
+
+            showAIMessage(
+                response.message || "The AI could not complete this request."
+            );
+
+        } else {
+
+            showAIMessage("Unexpected AI response status.");
+        }
+    }
+
+    // Display AI messages.
+    function showAIMessage(message) {
+
+        const resultElement = document.getElementById("email-ai-result");
+
+        if (!resultElement) {
+            return;
+        }
+
+        resultElement.textContent = message;
+        resultElement.hidden = false;
     }
 
     // Return AI action input for form validation.

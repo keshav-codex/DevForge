@@ -68,14 +68,33 @@ export function initEmailValidation(form, recipientData, aiActionInput) {
         }
 
         // Convert typed emails into recipient chips.
+        let invalidRecipient = false;
+
         Object.keys(recipients).forEach((type) => {
 
             const input = recipients[type]?.input;
 
             if (input?.value.trim()) {
+
                 addRecipient(type);
+
+                if (input.value.trim()) {
+                    invalidRecipient = true;
+                }
             }
         });
+
+        if (invalidRecipient) {
+            event.preventDefault();
+
+            const invalidInput = Object.values(recipients).find(
+                (recipient) => recipient.input?.value.trim()
+            );
+
+            invalidInput?.input?.focus();
+
+            return;
+        }
 
         // Check whether at least one recipient exists.
         const hasRecipient = Object.keys(recipients).some((type) => {

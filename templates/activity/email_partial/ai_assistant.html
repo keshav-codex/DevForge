@@ -65,18 +65,22 @@
     >
 
     <div class="email-ai-actions">
-        <button type="button" class="ai-action-button" data-ai-action="draft">
-            Draft
-        </button>
-
-        <button type="button" class="ai-action-button" data-ai-action="improve">
-            Improve
-        </button>
-
-        <button type="button" class="ai-action-button" data-ai-action="summarize">
-            Summarize
+        <button
+            type="button"
+            class="ai-action-button"
+            data-ai-action="assist"
+        >
+            Generate
         </button>
     </div>
+
+    <div
+        id="email-ai-result"
+        class="email-ai-description"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
 
     {% if ai_response %}
         <textarea id="email-ai-response" hidden>{{ ai_response }}</textarea>

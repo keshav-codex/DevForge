@@ -10,11 +10,9 @@ from django.shortcuts import (
 
 from allauth.socialaccount.models import SocialAccount
 
-from apps.ai.services import (
-    generate_email_draft,
-    improve_email,
-    summarize_email,
-)
+import json
+
+from apps.ai.services import generate_email_assistance
 
 from apps.emails.forms import EmailActivityForm
 from apps.emails.models import Email
@@ -370,6 +368,7 @@ def activity(request):
 
     
     
+    
     # AI assistance.
     ai_action = request.POST.get("ai_action", "").strip()
 
@@ -405,35 +404,25 @@ def activity(request):
                 uploaded_files
             )
 
-            if ai_action == "draft":
+            existing_attachments = []
 
-                ai_response = generate_email_draft(
-                    instruction=instruction,
-                    subject=subject,
-                    body=body,
-                    attachments=uploaded_files,
+            if selected_email:
+
+                existing_attachments = list(
+                    selected_email.attachments.filter(
+                        profile=profile,
+                        source="email",
+                    ).exclude(
+                        id__in=request.POST.getlist("remove_attachments")
+                    )
                 )
 
-            elif ai_action == "improve":
-
-                ai_response = improve_email(
-                    instruction=instruction,
-                    subject=subject,
-                    body=body,
-                    attachments=uploaded_files,
-                )
-
-            elif ai_action == "summarize":
-
-                ai_response = summarize_email(
-                    instruction=instruction,
-                    subject=subject,
-                    body=body,
-                    attachments=uploaded_files,
-                )
-
-            else:
-                raise ValueError("Invalid AI action.")
+            ai_response = generate_email_assistance(
+                instruction=instruction,
+                subject=subject,
+                body=body,
+                attachments=existing_attachments + uploaded_files,
+            )
 
         except ValidationError as error:
 
@@ -476,7 +465,7 @@ def activity(request):
                 form=EmailActivityForm(request.POST),
                 selected_email=selected_email,
                 request=request,
-                ai_response=ai_response,
+                ai_response=json.dumps(ai_response),
                 ai_action=ai_action,
             ),
         )
