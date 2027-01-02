@@ -105,6 +105,7 @@ def activity(request):
 
         return redirect(request.path)
 
+
     # =========================================================
     # GET
     # =========================================================
@@ -653,3 +654,27 @@ def activity(request):
                 "error": str(error),
             },
         )
+
+@login_required
+def sent_email_detail(request, email_id):
+    """
+    Display a sent email in read-only mode.
+    """
+
+    email_record = get_object_or_404(
+        Email,
+        id=email_id,
+        profile=request.user.profile,
+        status="sent",
+    )
+
+    return render(
+        request,
+        "activity/email_partial/sent_email_details.html",
+        {
+            "email": email_record,
+            "connected_email": get_connected_email(
+                request.user
+            ),
+        },
+    )

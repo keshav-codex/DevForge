@@ -8,7 +8,10 @@
             {% for email in sent_emails %}
                 <div class="email-draft-row">
 
-                    <div class="email-draft-item">
+                    <a
+                        href="{% url 'sent_email_detail' email.id %}"
+                        class="email-draft-item"
+                    >
                         <strong>
                             {{ email.subject|default:"No Subject" }}
                         </strong>
@@ -21,7 +24,7 @@
                             Sent:
                             {{ email.sent_at|date:"d M Y, h:i A" }}
                         </span>
-                    </div>
+                    </a>
 
                 </div>
             {% endfor %}

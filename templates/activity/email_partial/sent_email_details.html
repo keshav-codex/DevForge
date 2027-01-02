@@ -1,0 +1,78 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Sent Email | DevForge
+{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/activity/activity_common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/activity/email.css' %}">
+{% endblock %}
+
+{% block navigation %}
+    {% include "components/navigation.html" %}
+{% endblock %}
+
+{% block content %}
+
+<main id="email-activity-container" class="page-container">
+
+    <header id="email-activity-header" class="page-header">
+        <h1>Sent Email</h1>
+        <p>Email Activity / Sent</p>
+    </header>
+
+    <section class="card">
+
+        <h2>{{ email.subject|default:"No Subject" }}</h2>
+
+        <div class="email-detail-meta">
+
+            <p>
+                <strong>From:</strong>
+                {{ connected_email|default:"Unknown sender" }}
+            </p>
+
+            <p>
+                <strong>To:</strong>
+                {{ email.to|join:", "|default:"—" }}
+            </p>
+
+            {% if email.cc %}
+                <p>
+                    <strong>Cc:</strong>
+                    {{ email.cc|join:", " }}
+                </p>
+            {% endif %}
+
+            {% if email.bcc %}
+                <p>
+                    <strong>Bcc:</strong>
+                    {{ email.bcc|join:", " }}
+                </p>
+            {% endif %}
+
+            <p>
+                <strong>Sent:</strong>
+                {{ email.sent_at|date:"d M Y, h:i A"|default:"—" }}
+            </p>
+
+        </div>
+
+        <hr>
+
+        <div class="email-detail-body">
+            {{ email.body|linebreaks }}
+        </div>
+
+        <a href="{% url 'email_activity' %}?tab=sent">
+            ← Back to Sent Emails
+        </a>
+
+    </section>
+
+</main>
+
+{% endblock %}
