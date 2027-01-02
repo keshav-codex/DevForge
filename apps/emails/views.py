@@ -23,7 +23,6 @@ from apps.emails.services import send_email
 from apps.files.models import File
 from apps.files.validators import validate_uploaded_files
 
-
 def get_connected_email(user):
     """
     Get the email address of the connected Google account.
@@ -42,6 +41,103 @@ def get_connected_email(user):
         "",
     )
 
+
+
+def get_email_context(
+    profile,
+    connected_email,
+    form=None,
+    selected_email=None,
+    request=None,
+    **extra_context,
+):
+    """
+    Build common context for the Email Activity page.
+    """
+
+    if form is None:
+        form = EmailActivityForm()
+
+    drafts = Email.objects.filter(
+        profile=profile,
+        status="draft",
+    ).order_by("-updated_at")
+
+    failed_emails = Email.objects.filter(
+        profile=profile,
+        status="failed",
+    ).order_by("-updated_at")
+
+    sent_emails = Email.objects.filter(
+        profile=profile,
+        status="sent",
+    ).order_by("-sent_at")[:20]
+
+    recipient_data = None
+
+    if request and request.method == "POST":
+        recipient_data = {
+            "to": request.POST.getlist("to"),
+            "cc": request.POST.getlist("cc"),
+            "bcc": request.POST.getlist("bcc"),
+        }
+
+    elif selected_email:
+        recipient_data = {
+            "to": selected_email.to,
+            "cc": selected_email.cc,
+            "bcc": selected_email.bcc,
+        }
+
+    context = {
+        "form": form,
+        "connected_email": connected_email,
+        "draft": (
+            selected_email
+            if selected_email and selected_email.status == "draft"
+            else None
+        ),
+        "failed_email": (
+            selected_email
+            if selected_email and selected_email.status == "failed"
+            else None
+        ),
+        "selected_email": selected_email,
+        "drafts": drafts,
+        "failed_emails": failed_emails,
+        "sent_emails": sent_emails,
+        "existing_attachments": (
+            selected_email.attachments.filter(
+                profile=profile,
+                source="email",
+            )
+            if selected_email
+            else []
+        ),
+        "recipient_data": recipient_data,
+    }
+
+    context.update(extra_context)
+
+    return context
+
+
+def get_selected_email(profile, email_id):
+    """
+    Restore a draft or failed email during a POST request.
+    """
+
+    if not email_id:
+        return None
+
+    return Email.objects.filter(
+        id=email_id,
+        profile=profile,
+        status__in=["draft", "failed"],
+    ).first()
+
+
+
 def remove_email_attachments(email_record, profile, attachment_ids):
     attachments = email_record.attachments.filter(
         id__in=attachment_ids,
@@ -52,6 +148,7 @@ def remove_email_attachments(email_record, profile, attachment_ids):
     for attachment in attachments:
         attachment.file.delete(save=False)
         attachment.delete()
+
 
 def delete_email_record(email_record, profile):
     attachments = email_record.attachments.filter(
@@ -65,21 +162,30 @@ def delete_email_record(email_record, profile):
 
     email_record.delete()
 
+
+def save_email_attachments(email_record, profile, uploaded_files):
+    """
+    Save newly uploaded email attachments.
+    """
+
+    for uploaded_file in uploaded_files:
+
+        File.objects.create(
+            profile=profile,
+            email=email_record,
+            source="email",
+            file=uploaded_file,
+            original_name=uploaded_file.name,
+            file_type=uploaded_file.content_type or "",
+            file_size=uploaded_file.size,
+        )
+
+
+
 @login_required
 def activity(request):
     """
     Email Activity page.
-
-    Normal email:
-        To / Cc / Bcc
-        Subject
-        Body
-        Attachments
-        Gmail sending
-
-    AI email:
-        AI works independently of recipients.
-        Subject, body and attachments are optional context.
     """
 
     profile = request.user.profile
@@ -88,15 +194,15 @@ def activity(request):
         request.user
     )
 
+    # Delete draft or failed email.
     if (
         request.method == "POST"
         and request.POST.get("email_action") == "delete_email"
     ):
-        email_id = request.POST.get("email_id")
 
         email_record = get_object_or_404(
             Email,
-            id=email_id,
+            id=request.POST.get("email_id"),
             profile=profile,
             status__in=["draft", "failed"],
         )
@@ -105,22 +211,25 @@ def activity(request):
 
         return redirect(request.path)
 
+    # Restore selected email during POST.
+    selected_email = None
 
-    # =========================================================
-    # GET
-    # =========================================================
+    if request.method == "POST":
 
- 
+        selected_email = get_selected_email(
+            profile,
+            request.POST.get("email_id"),
+        )
+
+    # GET request.
     if request.method == "GET":
 
         draft_id = request.GET.get("draft")
         failed_id = request.GET.get("failed")
 
-        draft = None
-        failed_email = None
-
         if draft_id:
-            draft = get_object_or_404(
+
+            selected_email = get_object_or_404(
                 Email,
                 id=draft_id,
                 profile=profile,
@@ -128,33 +237,13 @@ def activity(request):
             )
 
         elif failed_id:
-            failed_email = get_object_or_404(
+
+            selected_email = get_object_or_404(
                 Email,
                 id=failed_id,
                 profile=profile,
                 status="failed",
             )
-
-        drafts = Email.objects.filter(
-            profile=profile,
-            status="draft",
-        ).order_by("-updated_at")
-
-        failed_emails = Email.objects.filter(
-            profile=profile,
-            status="failed",
-        ).order_by("-updated_at")
-
-        sent_emails = Email.objects.filter(
-            profile=profile,
-            status="sent",
-        ).order_by("-sent_at")[:20]
-
-        selected_email = draft or failed_email
-        existing_attachments = (
-        selected_email.attachments.filter(source="email")
-        if selected_email else []
-        )
 
         form = EmailActivityForm(
             initial={
@@ -163,26 +252,34 @@ def activity(request):
             } if selected_email else None
         )
 
+        extra_context = {}
+
+        if request.GET.get("saved") == "1":
+
+            extra_context["success"] = (
+                "Draft saved successfully."
+            )
+
+        elif request.GET.get("sent") == "1":
+
+            extra_context["success"] = (
+                "Email sent successfully."
+            )
+
         return render(
             request,
             "activity/email.html",
-            {
-                "form": form,
-                "connected_email": connected_email,
-                "draft": draft,
-                "drafts": drafts,
-                "failed_emails": failed_emails,
-                "failed_email": failed_email,
-                "selected_email": selected_email,
-                "existing_attachments": existing_attachments,
-                "sent_emails": sent_emails,
-            },
+            get_email_context(
+                profile,
+                connected_email,
+                form=form,
+                selected_email=selected_email,
+                **extra_context,
+            ),
         )
 
-    # =========================================================
-    # SAVE EMAIL DRAFT
-    # =========================================================
-
+    
+    # Save email draft.
     if request.POST.get("email_action") == "save_draft":
 
         form = EmailActivityForm(
@@ -190,147 +287,20 @@ def activity(request):
             request.FILES,
         )
 
-        if form.is_valid():
-
-            uploaded_files = request.FILES.getlist(
-                "attachments"
-            )
-
-            try:
-                uploaded_files = validate_uploaded_files(
-                    uploaded_files
-                )
-
-            except ValidationError as error:
-
-                return render(
-                    request,
-                    "activity/email.html",
-                    {
-                        "form": form,
-                        "connected_email": connected_email,
-                        "error": error.message,
-                        "drafts": Email.objects.filter(
-                            profile=profile,
-                            status="draft",
-                        ).order_by("-updated_at"),
-                    },
-                )
-
-            draft_id = request.POST.get("email_id")
-
-            if draft_id:
-
-                email_record = get_object_or_404(
-                    Email,
-                    id=draft_id,
-                    profile=profile,
-                    status="draft",
-                )
-
-            else:
-
-                email_record = Email(
-                    profile=profile,
-                )
-
-            email_record.to = form.cleaned_data["to"]
-            email_record.cc = form.cleaned_data["cc"]
-            email_record.bcc = form.cleaned_data["bcc"]
-
-            email_record.subject = form.cleaned_data["subject"]
-            email_record.body = form.cleaned_data["body"]
-
-            
-            email_record.status = "draft"
-            email_record.save()
-
-            remove_email_attachments(
-                email_record,
-                profile,
-                request.POST.getlist("remove_attachments"),
-            )
-
-            # Save newly uploaded attachments.
-            for uploaded_file in uploaded_files:
-
-                File.objects.create(
-                    profile=profile,
-                    email=email_record,
-                    source="email",
-                    file=uploaded_file,
-                    original_name=uploaded_file.name,
-                    file_type=uploaded_file.content_type or "",
-                    file_size=uploaded_file.size,
-                )
-
-            return redirect(f"{request.path}?saved=1")
-
-        return render(
-            request,
-            "activity/email.html",
-            {
-                "form": form,
-                "connected_email": connected_email,
-                "drafts": Email.objects.filter(
-                    profile=profile,
-                    status="draft",
-                ).order_by("-updated_at"),
-                "error": "Please check the email details.",
-            },
-        )
-    
-    # =========================================================
-    # CHECK AI ACTION FIRST
-    # =========================================================
-  
-
-    ai_action = request.POST.get(
-        "ai_action",
-        "",
-    ).strip()
-
-    if ai_action:
-
-        instruction = request.POST.get(
-            "ai_instruction",
-            "",
-        ).strip()
-
-        subject = request.POST.get(
-            "subject",
-            "",
-        ).strip()
-
-        body = request.POST.get(
-            "body",
-            "",
-        ).strip()
-
-        # -----------------------------------------------------
-        # AI instruction is the only required AI input.
-        # -----------------------------------------------------
-
-        if not instruction:
+        if not form.is_valid():
 
             return render(
                 request,
                 "activity/email.html",
-                {
-                    "form": EmailActivityForm(
-                        request.POST
-                    ),
-                    "connected_email": connected_email,
-                    "error": (
-                        "Please enter an instruction "
-                        "for the AI assistant."
-                    ),
-                },
+                get_email_context(
+                    profile,
+                    connected_email,
+                    form=form,
+                    selected_email=selected_email,
+                    request=request,
+                    error="Please check the email details.",
+                ),
             )
-
-        # -----------------------------------------------------
-        # Optional files for AI context.
-        # -----------------------------------------------------
 
         uploaded_files = request.FILES.getlist(
             "attachments"
@@ -347,20 +317,93 @@ def activity(request):
             return render(
                 request,
                 "activity/email.html",
-                {
-                    "form": EmailActivityForm(
-                        request.POST
-                    ),
-                    "connected_email": connected_email,
-                    "error": error.message,
-                },
+                get_email_context(
+                    profile,
+                    connected_email,
+                    form=form,
+                    selected_email=selected_email,
+                    request=request,
+                    error=error.message,
+                ),
             )
 
-        # -----------------------------------------------------
-        # Run AI.
-        # -----------------------------------------------------
+        draft_id = request.POST.get("email_id")
+
+        if draft_id:
+
+            email_record = get_object_or_404(
+                Email,
+                id=draft_id,
+                profile=profile,
+                status="draft",
+            )
+
+        else:
+
+            email_record = Email(
+                profile=profile,
+            )
+
+        email_record.to = form.cleaned_data["to"]
+        email_record.cc = form.cleaned_data["cc"]
+        email_record.bcc = form.cleaned_data["bcc"]
+
+        email_record.subject = form.cleaned_data["subject"]
+        email_record.body = form.cleaned_data["body"]
+
+        email_record.status = "draft"
+        email_record.save()
+
+        remove_email_attachments(
+            email_record,
+            profile,
+            request.POST.getlist("remove_attachments"),
+        )
+
+        save_email_attachments(
+            email_record,
+            profile,
+            uploaded_files,
+        )
+
+        return redirect(f"{request.path}?saved=1")
+
+    
+    
+    # AI assistance.
+    ai_action = request.POST.get("ai_action", "").strip()
+
+    if ai_action:
+
+        instruction = request.POST.get(
+            "ai_instruction", ""
+        ).strip()
+
+        subject = request.POST.get("subject", "").strip()
+        body = request.POST.get("body", "").strip()
+
+        if not instruction:
+
+            return render(
+                request,
+                "activity/email.html",
+                get_email_context(
+                    profile,
+                    connected_email,
+                    form=EmailActivityForm(request.POST),
+                    selected_email=selected_email,
+                    request=request,
+                    error="Please enter an instruction for the AI assistant.",
+                ),
+            )
+
+        uploaded_files = request.FILES.getlist("attachments")
 
         try:
+
+            uploaded_files = validate_uploaded_files(
+                uploaded_files
+            )
 
             if ai_action == "draft":
 
@@ -390,72 +433,55 @@ def activity(request):
                 )
 
             else:
+                raise ValueError("Invalid AI action.")
 
-                return render(
-                    request,
-                    "activity/email.html",
-                    {
-                        "form": EmailActivityForm(
-                            request.POST
-                        ),
-                        "connected_email": connected_email,
-                        "error": "Invalid AI action.",
-                    },
-                )
-
-        except Exception as error:
-
-            print(
-                "EMAIL AI ERROR:",
-                error,
-            )
+        except ValidationError as error:
 
             return render(
                 request,
                 "activity/email.html",
-                {
-                    "form": EmailActivityForm(
-                        request.POST
-                    ),
-                    "connected_email": connected_email,
-                    "error": (
-                        "Unable to generate an AI response. "
-                        "Please try again."
-                    ),
-                },
+                get_email_context(
+                    profile,
+                    connected_email,
+                    form=EmailActivityForm(request.POST),
+                    selected_email=selected_email,
+                    request=request,
+                    error=error.message,
+                ),
             )
 
-        # -----------------------------------------------------
-        # AI response is passed to the template.
-        # The AI service will return:
-        # SUBJECT:
-        # BODY:
-        # The template/JS will put these values into
-        # the subject and body fields.
-        # -----------------------------------------------------
+        except Exception as error:
+
+            print("EMAIL AI ERROR:", error)
+
+            return render(
+                request,
+                "activity/email.html",
+                get_email_context(
+                    profile,
+                    connected_email,
+                    form=EmailActivityForm(request.POST),
+                    selected_email=selected_email,
+                    request=request,
+                    error="Unable to generate an AI response. Please try again.",
+                ),
+            )
 
         return render(
             request,
             "activity/email.html",
-            {
-                "form": EmailActivityForm(
-                    request.POST
-                ),
-                "connected_email": connected_email,
-                "ai_response": ai_response,
-                "ai_action": ai_action,
-                "recipient_data": {
-                    "to": request.POST.getlist("to"),
-                    "cc": request.POST.getlist("cc"),
-                    "bcc": request.POST.getlist("bcc"),
-                },
-            },
+            get_email_context(
+                profile,
+                connected_email,
+                form=EmailActivityForm(request.POST),
+                selected_email=selected_email,
+                request=request,
+                ai_response=ai_response,
+                ai_action=ai_action,
+            ),
         )
 
-    # =========================================================
-    # NORMAL EMAIL SEND
-    # =========================================================
-
+    # Validate normal email.
     form = EmailActivityForm(
         request.POST,
         request.FILES,
@@ -466,15 +492,14 @@ def activity(request):
         return render(
             request,
             "activity/email.html",
-            {
-                "form": form,
-                "connected_email": connected_email,
-            },
+            get_email_context(
+                profile,
+                connected_email,
+                form=form,
+                selected_email=selected_email,
+                request=request,
+            ),
         )
-
-    # =========================================================
-    # EMAIL DATA
-    # =========================================================
 
     to = form.cleaned_data["to"]
     cc = form.cleaned_data["cc"]
@@ -486,32 +511,36 @@ def activity(request):
     if not (to or cc or bcc):
         form.add_error(
             None,
-            "Please add at least one recipient."
+            "Please add at least one recipient.",
         )
 
     if not subject.strip():
-        form.add_error("subject", "Subject is required.")
+        form.add_error(
+            "subject",
+            "Subject is required.",
+        )
 
     if not body.strip():
-        form.add_error("body", "Email message cannot be empty.")
+        form.add_error(
+            "body",
+            "Email message cannot be empty.",
+        )
 
     if form.errors:
+
         return render(
             request,
             "activity/email.html",
-            {
-                "form": form,
-                "connected_email": connected_email,
-            },
+            get_email_context(
+                profile,
+                connected_email,
+                form=form,
+                selected_email=selected_email,
+                request=request,
+            ),
         )
 
-    # =========================================================
-    # FILE VALIDATION
-    # =========================================================
-
-    uploaded_files = request.FILES.getlist(
-        "attachments"
-    )
+    uploaded_files = request.FILES.getlist("attachments")
 
     try:
 
@@ -521,24 +550,22 @@ def activity(request):
 
     except ValidationError as error:
 
-        form.add_error(
-            None,
-            error.message,
-        )
+        form.add_error(None, error.message)
 
         return render(
             request,
             "activity/email.html",
-            {
-                "form": form,
-                "connected_email": connected_email,
-            },
+            get_email_context(
+                profile,
+                connected_email,
+                form=form,
+                selected_email=selected_email,
+                request=request,
+            ),
         )
 
-    # =========================================================
-    # CREATE OR UPDATE EMAIL RECORD
-    # =========================================================
 
+    # Create or update email record.
     email_id = request.POST.get("email_id")
 
     if email_id:
@@ -572,41 +599,25 @@ def activity(request):
         )
 
     remove_email_attachments(
-            email_record,
-            profile,
-            request.POST.getlist("remove_attachments"),
-        )
+        email_record,
+        profile,
+        request.POST.getlist("remove_attachments"),
+    )
 
-        
-
-    # =========================================================
-    # SEND EMAIL
-    # =========================================================
-
+    # Send email.
     try:
 
-        # SAVE NEW ATTACHMENTS BEFORE SENDING
-
-        for uploaded_file in uploaded_files:
-
-            File.objects.create(
-                profile=profile,
-                email=email_record,
-                source="email",
-                file=uploaded_file,
-                original_name=uploaded_file.name,
-                file_type=(
-                    uploaded_file.content_type
-                    or ""
-                ),
-                file_size=uploaded_file.size,
-            )
-
-        attachments_to_send = list(
-            email_record.attachments.filter(source="email")
+        save_email_attachments(
+            email_record,
+            profile,
+            uploaded_files,
         )
 
-        # SEND EMAIL
+        attachments_to_send = list(
+            email_record.attachments.filter(
+                source="email"
+            )
+        )
 
         result = send_email(
             user=request.user,
@@ -623,24 +634,11 @@ def activity(request):
         email_record.sent_at = timezone.now()
         email_record.save()
 
-        # SUCCESS
-
-        return render(
-            request,
-            "activity/email.html",
-            {
-                "form": EmailActivityForm(),
-                "connected_email": connected_email,
-                "success": "Email sent successfully.",
-            },
-        )
+        return redirect(f"{request.path}?sent=1")
 
     except Exception as error:
 
-        print(
-            "EMAIL SEND ERROR:",
-            error,
-        )
+        print("EMAIL SEND ERROR:", error)
 
         email_record.status = "failed"
         email_record.save()
@@ -648,11 +646,14 @@ def activity(request):
         return render(
             request,
             "activity/email.html",
-            {
-                "form": form,
-                "connected_email": connected_email,
-                "error": str(error),
-            },
+            get_email_context(
+                profile,
+                connected_email,
+                form=form,
+                selected_email=email_record,
+                request=request,
+                error=str(error),
+            ),
         )
 
 @login_required
